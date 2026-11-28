@@ -2221,9 +2221,6 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
         <div class="page-header">
           <h2 data-i18n="zones.title">المناطق (Zones)</h2>
           <p data-i18n="zones.subtitle">حالة وسعة كل منطقة</p>
-          <div class="actions">
-            <input class="input" type="date" id="zones-date" onchange="renderZones(); renderZonesBars();" aria-label="تاريخ العرض" title="تاريخ العرض">
-          </div>
         </div>
         <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
           <div class="stat-card">
@@ -5311,7 +5308,8 @@ function renderFilterChips() {
    ZONES PAGE
    ============================================================ */
 function zonesViewDate() {
-  return document.getElementById('zones-date')?.value || todayStr();
+  // المناطق دايماً حالة اليوم — العرض حسب تاريخ تاني موجود في صفحة التقويم
+  return todayStr();
 }
 function renderZones() {
   const grid = document.getElementById('zones-grid');
