@@ -213,7 +213,12 @@ img { max-width: 100%; display: block; }
 .user-card {
   display: flex; align-items: center; gap: 10px; padding: 10px;
   border-radius: var(--radius-sm); background: var(--surface-2);
+  width: 100%; border: 1px solid transparent; color: var(--text);
+  font: inherit; text-align: start; cursor: pointer;
 }
+.user-card:hover { border-color: var(--primary); }
+.user-card .logout-icon { color: var(--muted); font-size: .8rem; }
+.user-card:hover .logout-icon { color: var(--primary); }
 .user-avatar {
   width: 36px; height: 36px; border-radius: 10px;
   background: linear-gradient(135deg, var(--primary), var(--accent));
@@ -1590,13 +1595,14 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
       </a>
     </nav>
     <div class="sidebar-footer">
-      <div class="user-card">
-        <div class="user-avatar" id="user-avatar">A</div>
-        <div class="user-info">
+      <button class="user-card" onclick="doLogout()" title="Logout" aria-label="Logout">
+        <span class="user-avatar" id="user-avatar">A</span>
+        <span class="user-info">
           <b id="user-name">المدير</b>
           <span id="user-role" data-i18n="role.admin">مدير النظام</span>
-        </div>
-      </div>
+        </span>
+        <i class="fa-solid fa-right-from-bracket logout-icon" aria-hidden="true"></i>
+      </button>
       <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
         <i class="fa-solid fa-angles-left" id="sidebar-toggle-icon"></i>
       </button>
@@ -1647,11 +1653,7 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
         </div>
         <div id="user-menu" style="display:flex; align-items:center; gap:8px; border-left:1px solid var(--border); padding-left:10px; margin-left:4px;">
           <div class="user-avatar" id="topbar-avatar" style="width:34px;height:34px;font-size:.8rem;">A</div>
-          <div style="display:flex; flex-direction:column; line-height:1.2;">
-            <b id="topbar-username" style="font-size:.8rem;">—</b>
-            <span id="topbar-role" style="font-size:.68rem; color:var(--muted);">—</span>
-          </div>
-          <button class="icon-btn" onclick="doLogout()" title="Logout" aria-label="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+          <b id="topbar-username" style="font-size:.8rem;">—</b>
         </div>
       </div>
     </header>
@@ -4385,8 +4387,6 @@ function applyAuthState() {
     if (av) av.textContent = (currentUser.name || '?').charAt(0).toUpperCase();
     const un = document.getElementById('topbar-username');
     if (un) un.textContent = currentUser.name;
-    const ur = document.getElementById('topbar-role');
-    if (ur) ur.textContent = t('role.' + currentUser.role);
   }
   const uc = document.getElementById('users-card');
   if (uc) uc.style.display = (currentUser && currentRole === 'admin') ? '' : 'none';
