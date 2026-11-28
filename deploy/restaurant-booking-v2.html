@@ -4739,6 +4739,7 @@ window.onload = () => {
       }
       // حدّث لغة الجهاز في الاشتراك المخزّن بعد ما الجلسة اتاستعادت
       try { await syncPushLang(pushSubscription); } catch (e) {}
+      try { await autoRefreshPushSubscription(false); } catch (e) {}
       applyAuthState();
       if (CLOUD.enabled && currentUser) cloudSubscribe();
       applyAuthUI();
@@ -7972,6 +7973,38 @@ async function subscribeWebPush() {
   }
   return sub;
 }
+// تجديد صامت للاشتراك: الـ endpoints القديمة (WNS/FCM) ممكن تموت без ما المتصفح يعرف
+const PUSH_REFRESH_KEY = 'rest_push_last_refresh';
+async function rotatePushSubscription() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+  let reg = null, old = null;
+  try { reg = await navigator.serviceWorker.getRegistration(); } catch (e) {}
+  if (!reg) return false;
+  try { old = await reg.pushManager.getSubscription(); } catch (e) {}
+  const oldEndpoint = old ? old.endpoint : null;
+  try { if (old) await old.unsubscribe(); } catch (e) {}
+  if (oldEndpoint && CLOUD.enabled && CLOUD.client) {
+    try { await CLOUD.client.from('push_subscriptions').delete().eq('endpoint', oldEndpoint); } catch (e) {}
+  }
+  try {
+    await subscribeWebPush(); // الاشتراك القديم اتحذف، فهيتعمل قناة جديدة
+    setNotifStatus(true);
+    try { localStorage.setItem(PUSH_REFRESH_KEY, String(Date.now())); } catch (e) {}
+    return true;
+  } catch (e) {
+    console.warn('push rotate:', e);
+    return false;
+  }
+}
+async function autoRefreshPushSubscription(force) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  try {
+    const last = Number(localStorage.getItem(PUSH_REFRESH_KEY) || 0);
+    const min = force ? 10 * 60 * 1000 : 24 * 60 * 60 * 1000;
+    if (Date.now() - last < min) return;
+    await rotatePushSubscription();
+  } catch (e) {}
+}
 async function disableWebPush() {
   try {
     if (!pushSubscription && 'serviceWorker' in navigator) {
@@ -8061,6 +8094,9 @@ async function sendBookingPush(type, data) {
       toast(currentLang === 'ar' ? 'تعذّر إرسال إشعار الموبايل' : 'Could not send mobile notification', 'error');
     } else if (result && result.sent === 0) {
       console.warn('send-push: no active subscriptions', result);
+    }
+    if (result && result.failed > 0) {
+      try { await autoRefreshPushSubscription(true); } catch (e) {}
     }
     return result;
   } catch (e) {
