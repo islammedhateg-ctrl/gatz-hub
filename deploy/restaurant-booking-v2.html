@@ -7730,14 +7730,13 @@ function saveNotifications() {
 
 function addNotification(type, title, body, bookingId, opts) {
   opts = opts || {};
-  if (opts.nid && rtSeenNotify.has(opts.nid)) return;
-  if (opts.nid) {
-    rtSeenNotify.add(opts.nid);
-    if (rtSeenNotify.size > 200) rtSeenNotify.delete(rtSeenNotify.values().next().value);
-  }
+  const nid = opts.nid || ('N-' + Date.now());
+  if (rtSeenNotify.has(nid)) return;
+  rtSeenNotify.add(nid);
+  if (rtSeenNotify.size > 200) rtSeenNotify.delete(rtSeenNotify.values().next().value);
   if (bookingId && typeof markLocalNotify === 'function') markLocalNotify(bookingId);
   const n = {
-    id: opts.nid || ('N-' + Date.now()),
+    id: nid,
     type: type, // 'new' | 'updated' | 'cancelled' | 'restored' | 'info'
     title: title,
     body: body,
