@@ -1598,7 +1598,7 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
       <button class="user-card" onclick="doLogout()" title="Logout" aria-label="Logout">
         <span class="user-avatar" id="user-avatar">A</span>
         <span class="user-info">
-          <b id="user-name">المدير</b>
+          <b id="user-name" data-i18n="user.displayName">المدير</b>
           <span id="user-role" data-i18n="role.admin">مدير النظام</span>
         </span>
         <i class="fa-solid fa-right-from-bracket logout-icon" aria-hidden="true"></i>
@@ -2988,6 +2988,7 @@ const I18N = {
     'nav.door': 'بوابة الدخول',
     'nav.group.system': 'النظام',
     'nav.settings': 'الإعدادات',
+    'user.displayName': 'المدير',
     'role.admin': 'مدير النظام',
     'role.staff': 'فريق الحجوزات',
     'role.door': 'موظف البوابة',
@@ -3397,6 +3398,7 @@ const I18N = {
     'nav.door': 'Door Entry',
     'nav.group.system': 'System',
     'nav.settings': 'Settings',
+    'user.displayName': 'Administrator',
     'role.admin': 'Administrator',
     'role.staff': 'Booking Team',
     'role.door': 'Door Staff',
