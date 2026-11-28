@@ -4198,7 +4198,10 @@ let notifVolume = Number(localStorage.getItem('rest_notif_volume') || 70);
 let cancelledVolume = Number(localStorage.getItem('rest_cancelled_volume') || 70);
 let doorBeepVolume = Number(localStorage.getItem('rest_door_beep_volume') || 70);
 
-const displayName = (u) => (currentLang === 'en' && u && u.nameEn) ? u.nameEn : ((u && u.name) || '');
+const USER_NAMES_EN = { admin:'Administrator', staff:'Booking Team', door:'Door Staff' };
+const displayName = (u) => currentLang === 'en'
+  ? ((u && u.nameEn) || (u && USER_NAMES_EN[u.username]) || (u && u.name) || '')
+  : ((u && u.name) || '');
 const zoneName = (z) => currentLang === 'en' ? (z.nameEn || z.name) : z.name;
 const zoneNameEn = (z) => z.nameEn || z.name; // دائماً إنجليزي (لرسائل الواتساب)
 function depositPercent(z) {
