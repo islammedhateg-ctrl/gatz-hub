@@ -2408,6 +2408,7 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
             </div>
             <div class="sound-actions">
               <button class="btn btn-outline btn-sm" onclick="requestBrowserNotify()" data-i18n="notif.browserBtn">تفعيل</button>
+              <button class="btn btn-ghost btn-sm" onclick="testLocalNotification()" data-i18n="notif.test">اختبار</button>
               <button class="btn btn-ghost btn-sm" onclick="disableWebPush()" data-i18n="notif.disable">إيقاف</button>
             </div>
           </div>
@@ -3172,6 +3173,7 @@ const I18N = {
     'notif.browserTitle': 'إشعارات المتصفح',
     'notif.browserHint': 'فعّلها لاستقبال الإشعارات حتى لو التطبيق مقفول',
     'notif.browserBtn': 'تفعيل',
+    'notif.test': 'اختبار',
     'notif.disable': 'إيقاف',
     'notif.statusOn': 'الإشعارات مفعّلة',
     'notif.statusOff': 'الإشعارات متوقفة',
@@ -3580,6 +3582,7 @@ const I18N = {
     'notif.browserTitle': 'Browser notifications',
     'notif.browserHint': 'Enable to receive alerts even when the app is closed',
     'notif.browserBtn': 'Enable',
+    'notif.test': 'Test',
     'notif.disable': 'Disable',
     'notif.statusOn': 'Notifications enabled',
     'notif.statusOff': 'Notifications disabled',
@@ -8067,22 +8070,37 @@ async function sendBookingPush(type, data) {
 async function tryNativeNotify(title, body) {
   try {
     if (!('Notification' in window)) return;
-    // لو المتغير فاضي بعد refresh، شيك على الاشتراك الحقيقي في المتصفح
-    if (!pushSubscription && 'serviceWorker' in navigator && 'PushManager' in window) {
-      try {
-        const reg = await navigator.serviceWorker.getRegistration();
-        if (reg) pushSubscription = await reg.pushManager.getSubscription();
-      } catch (e) {}
-    }
-    if (pushSubscription) return; // الـ push بيغطي الإشعار — ما نكررش
+    // الإشعار المحلي بيشتغل حتى لو فيه اشتراك push — الاشتراك ممكن يكون ميت عند المزوّد
     if (Notification.permission === 'granted') {
-      new Notification(title, { body: body, icon: '' });
+      new Notification(title, { body: body });
     } else if (Notification.permission !== 'denied') {
       Notification.requestPermission().then(p => {
         if (p === 'granted') new Notification(title, { body: body });
       });
     }
   } catch (e) {}
+}
+async function testLocalNotification() {
+  const label = document.getElementById('notif-perm-label');
+  if (!('Notification' in window)) {
+    toast(currentLang === 'ar' ? 'المتصفح لا يدعم الإشعارات' : 'Browser does not support notifications', 'error');
+    return;
+  }
+  try {
+    let p = Notification.permission;
+    if (p !== 'granted' && p !== 'denied') p = await Notification.requestPermission();
+    if (p !== 'granted') {
+      if (label) label.textContent = currentLang === 'ar' ? 'لم يتم السماح — اسمح من إعدادات المتصفح' : 'Not allowed — enable in browser settings';
+      toast(currentLang === 'ar' ? 'الإشعارات غير مسموحة' : 'Notifications not allowed', 'error');
+      return;
+    }
+    const title = currentLang === 'ar' ? 'إشعار تجريبي' : 'Test notification';
+    const body = currentLang === 'ar' ? 'لو ظهر الإشعار يبقى المتصفح مسموح' : 'If you see this, browser notifications work';
+    new Notification(title, { body: body });
+    toast(currentLang === 'ar' ? 'تم إرسال الإشعار المحلي' : 'Local notification sent', 'info');
+  } catch (e) {
+    toast(currentLang === 'ar' ? 'تعذّر إرسال الإشعار المحلي' : 'Could not send local notification', 'error');
+  }
 }
 
 window.addEventListener('storage', (e) => {
