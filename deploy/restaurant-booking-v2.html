@@ -4738,8 +4738,8 @@ window.onload = () => {
         switchAuthTab('login');
       }
       // حدّث لغة الجهاز في الاشتراك المخزّن بعد ما الجلسة اتاستعادت
-      try { await syncPushLang(pushSubscription); } catch (e) {}
       try { await autoRefreshPushSubscription(false); } catch (e) {}
+      try { await syncPushLang(pushSubscription); } catch (e) {}
       applyAuthState();
       if (CLOUD.enabled && currentUser) cloudSubscribe();
       applyAuthUI();
@@ -8015,9 +8015,23 @@ async function rotatePushSubscription() {
     return false;
   }
 }
+async function pushSubscriptionStillStored(sub) {
+  if (!CLOUD.enabled || !CLOUD.client || !sub) return true;
+  try {
+    const { data, error } = await CLOUD.client.from('push_subscriptions')
+      .select('endpoint').eq('endpoint', sub.endpoint).limit(1);
+    if (error) return true; // مش بهدم الاشتراك بسبب نت مؤقت
+    return !!(data && data.length);
+  } catch (e) { return true; }
+}
 async function autoRefreshPushSubscription(force) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   try {
+    // اشتراك محلي من غير صف في DB = السيرفر مسحه (404/410) → تجديد فوري
+    if (!pushSubscription || !(await pushSubscriptionStillStored(pushSubscription))) {
+      await rotatePushSubscription();
+      return;
+    }
     const last = Number(localStorage.getItem(PUSH_REFRESH_KEY) || 0);
     const min = force ? 10 * 60 * 1000 : 24 * 60 * 60 * 1000;
     if (Date.now() - last < min) return;
