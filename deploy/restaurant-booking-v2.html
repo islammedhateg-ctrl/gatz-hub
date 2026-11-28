@@ -7711,15 +7711,33 @@ try { notifBroadcast = new BroadcastChannel('rest_notif'); } catch(e) { notifBro
 if (notifBroadcast) {
   notifBroadcast.onmessage = (e) => { if (e.data === 'refresh') loadNotifications(); };
 }
+// بث لحظي بين الأجهزة المفتوحة — fallback فوري لو الـ push ميت
+const RT_NOTIFY_TAB = 'tab-' + Math.random().toString(36).slice(2);
+const rtSeenNotify = new Set();
+function broadcastAppNotify(nid, type, title, body, bookingId) {
+  if (!CLOUD.enabled || !CLOUD.client || !CLOUD.channel) return;
+  try {
+    CLOUD.channel.send({
+      type: 'broadcast', event: 'app-notify',
+      payload: { nid: nid, type: type, title: title, body: body, bookingId: bookingId || null, sender: RT_NOTIFY_TAB }
+    });
+  } catch (e) {}
+}
 
 function saveNotifications() {
   localStorage.setItem('rest_notifications', JSON.stringify(notifications));
 }
 
-function addNotification(type, title, body, bookingId) {
+function addNotification(type, title, body, bookingId, opts) {
+  opts = opts || {};
+  if (opts.nid && rtSeenNotify.has(opts.nid)) return;
+  if (opts.nid) {
+    rtSeenNotify.add(opts.nid);
+    if (rtSeenNotify.size > 200) rtSeenNotify.delete(rtSeenNotify.values().next().value);
+  }
   if (bookingId && typeof markLocalNotify === 'function') markLocalNotify(bookingId);
   const n = {
-    id: 'N-' + Date.now(),
+    id: opts.nid || ('N-' + Date.now()),
     type: type, // 'new' | 'updated' | 'cancelled' | 'restored' | 'info'
     title: title,
     body: body,
@@ -7737,8 +7755,10 @@ function addNotification(type, title, body, bookingId) {
   if (typeof toast === 'function') toast('🔔 ' + title + (body ? ' — ' + body : ''), 'info', 5000);
   // broadcast to other tabs
   if (notifBroadcast) notifBroadcast.postMessage('refresh');
-  // native browser notification
-  tryNativeNotify(title, body);
+  // broadcast to other open devices (لا نعيد بث اللي جاي من بث أصلاً)
+  if (!opts.fromRealtime) broadcastAppNotify(n.id, type, title, body, bookingId);
+  // native browser notification — الـ push/Broadcast بيغطّي الأجهزة التانية
+  if (!opts.skipNative) tryNativeNotify(title, body);
 }
 
 function playNotificationSound(type) {
@@ -9284,7 +9304,13 @@ function cloudSubscribe() {
     const ch = CLOUD.client.channel('gatz-hub')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => cloudLoad())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'guests' }, () => cloudLoad())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'zones' }, () => cloudLoad());
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'zones' }, () => cloudLoad())
+      .on('broadcast', { event: 'app-notify' }, (msg) => {
+        const p = msg && msg.payload ? msg.payload : null;
+        if (!p || p.sender === RT_NOTIFY_TAB || !p.nid || rtSeenNotify.has(p.nid)) return;
+        addNotification(p.type || 'info', p.title || '', p.body || '', p.bookingId || null,
+          { nid: p.nid, skipNative: true, fromRealtime: true });
+      });
     CLOUD.channel = ch;
     ch.subscribe(status => {
       if (status === 'SUBSCRIBED') return;
