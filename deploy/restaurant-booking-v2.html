@@ -8067,15 +8067,38 @@ async function sendBookingPush(type, data) {
     console.warn('send-push error:', e);
   }
 }
+// عرض إشعار محلي: Service Worker أولاً (أندرويد/Chrome)، ثم new Notification كـ fallback
+async function showBrowserNotification(title, body) {
+  const opts = { body: body, badge: './gatz-badge.png', tag: 'gatz-local-' + Date.now(), renotify: true };
+  if ('serviceWorker' in navigator) {
+    try {
+      const reg = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise(r => setTimeout(() => r(null), 1200))
+      ]);
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(title, opts);
+        return true;
+      }
+    } catch (e) {}
+  }
+  try {
+    if (typeof Notification === 'function') {
+      new Notification(title, opts);
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
 async function tryNativeNotify(title, body) {
   try {
     if (!('Notification' in window)) return;
     // الإشعار المحلي بيشتغل حتى لو فيه اشتراك push — الاشتراك ممكن يكون ميت عند المزوّد
     if (Notification.permission === 'granted') {
-      new Notification(title, { body: body });
+      await showBrowserNotification(title, body);
     } else if (Notification.permission !== 'denied') {
       Notification.requestPermission().then(p => {
-        if (p === 'granted') new Notification(title, { body: body });
+        if (p === 'granted') showBrowserNotification(title, body);
       });
     }
   } catch (e) {}
@@ -8096,8 +8119,11 @@ async function testLocalNotification() {
     }
     const title = currentLang === 'ar' ? 'إشعار تجريبي' : 'Test notification';
     const body = currentLang === 'ar' ? 'لو ظهر الإشعار يبقى المتصفح مسموح' : 'If you see this, browser notifications work';
-    new Notification(title, { body: body });
-    toast(currentLang === 'ar' ? 'تم إرسال الإشعار المحلي' : 'Local notification sent', 'info');
+    const shown = await showBrowserNotification(title, body);
+    toast(shown
+      ? (currentLang === 'ar' ? 'تم إرسال الإشعار المحلي' : 'Local notification sent')
+      : (currentLang === 'ar' ? 'تعذّر إرسال الإشعار المحلي' : 'Could not send local notification'),
+      shown ? 'info' : 'error');
   } catch (e) {
     toast(currentLang === 'ar' ? 'تعذّر إرسال الإشعار المحلي' : 'Could not send local notification', 'error');
   }
