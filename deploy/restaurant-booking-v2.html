@@ -1647,9 +1647,9 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
           </div>
         </div>
         <div class="lang-toggle" id="role-switcher" role="group" aria-label="Role">
-          <button id="role-admin" onclick="setRole('admin')" class="active">Admin</button>
-          <button id="role-staff" onclick="setRole('staff')">Staff</button>
-          <button id="role-door" onclick="setRole('door')">Door</button>
+          <button id="role-admin" onclick="setRole('admin')" class="active" data-i18n="role.short.admin">Admin</button>
+          <button id="role-staff" onclick="setRole('staff')" data-i18n="role.short.staff">Staff</button>
+          <button id="role-door" onclick="setRole('door')" data-i18n="role.short.door">Door</button>
         </div>
       </div>
     </header>
@@ -2373,9 +2373,9 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
               <span data-i18n="settings.notifSoundStyle">نغمة الإشعارات</span>
             </div>
             <div class="chip-group">
-              <button class="chip" id="style-chime" onclick="setNotifSoundStyle('chime'); playNotificationSound('new')"><i class="fa-solid fa-bell"></i> Chime</button>
-              <button class="chip" id="style-bell" onclick="setNotifSoundStyle('bell'); playNotificationSound('new')"><i class="fa-solid fa-bell"></i> Bell</button>
-              <button class="chip" id="style-pop" onclick="setNotifSoundStyle('pop'); playNotificationSound('new')"><i class="fa-solid fa-compact-disc"></i> Pop</button>
+              <button class="chip" id="style-chime" onclick="setNotifSoundStyle('chime'); playNotificationSound('new')"><i class="fa-solid fa-bell"></i> <span data-i18n="sound.chime">Chime</span></button>
+              <button class="chip" id="style-bell" onclick="setNotifSoundStyle('bell'); playNotificationSound('new')"><i class="fa-solid fa-bell"></i> <span data-i18n="sound.bell">Bell</span></button>
+              <button class="chip" id="style-pop" onclick="setNotifSoundStyle('pop'); playNotificationSound('new')"><i class="fa-solid fa-compact-disc"></i> <span data-i18n="sound.pop">Pop</span></button>
             </div>
           </div>
 
@@ -2959,7 +2959,19 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
 const I18N = {
   ar: {
     'brand.name': 'Gatz. Hub',
-    'brand.tagline': 'Reservation System',
+    'brand.tagline': 'نظام الحجوزات',
+    'dashboard.trendAttention': 'يحتاج انتباه',
+    'dashboard.trendClear': 'كل شئ تمام',
+    'zones.count': 'منطقة',
+    'role.short.admin': 'أدمن',
+    'role.short.staff': 'موظف',
+    'role.short.door': 'بوابة',
+    'sound.chime': 'رنين',
+    'sound.bell': 'جرس',
+    'sound.pop': 'نقرة',
+    'zones.capacityShort': 'السعة',
+    'zones.bookings': 'الحجوزات',
+    'zones.guests': 'الضيوف',
     'nav.group.main': 'الرئيسية',
     'nav.dashboard': 'لوحة المتابعة',
     'nav.newBooking': 'حجز جديد',
@@ -3370,6 +3382,18 @@ const I18N = {
   en: {
     'brand.name': 'Gatz. Hub',
     'brand.tagline': 'Reservation System',
+    'dashboard.trendAttention': 'needs attention',
+    'dashboard.trendClear': 'all clear',
+    'zones.count': 'zones',
+    'role.short.admin': 'Admin',
+    'role.short.staff': 'Staff',
+    'role.short.door': 'Door',
+    'sound.chime': 'Chime',
+    'sound.bell': 'Bell',
+    'sound.pop': 'Pop',
+    'zones.capacityShort': 'Capacity',
+    'zones.bookings': 'Bookings',
+    'zones.guests': 'Guests',
     'nav.group.main': 'Main',
     'nav.dashboard': 'Dashboard',
     'nav.newBooking': 'New Booking',
@@ -3795,9 +3819,9 @@ function seedUsers() {
   if (users.length > 0) return;
   const now = new Date().toISOString();
   users = [
-    { id:'U-1', username:'admin', name:'المدير', pw:hashPw('admin123'), role:'admin', active:true, createdAt:now },
-    { id:'U-2', username:'staff', name:'فريق الحجوزات', pw:hashPw('staff123'), role:'staff', active:true, createdAt:now },
-    { id:'U-3', username:'door',  name:'موظف البوابة', pw:hashPw('door123'),  role:'door',  active:true, createdAt:now }
+    { id:'U-1', username:'admin', name:'المدير', nameEn:'Administrator', pw:hashPw('admin123'), role:'admin', active:true, createdAt:now },
+    { id:'U-2', username:'staff', name:'فريق الحجوزات', nameEn:'Booking Team', pw:hashPw('staff123'), role:'staff', active:true, createdAt:now },
+    { id:'U-3', username:'door',  name:'موظف البوابة', nameEn:'Door Staff', pw:hashPw('door123'),  role:'door',  active:true, createdAt:now }
   ];
   localStorage.setItem('rest_users', JSON.stringify(users));
 }
@@ -4003,10 +4027,10 @@ function toggleTheme() {
    DATA
    ============================================================ */
 const defaultZones = [
-  { id: 'Z1', name: 'Zone 1 - الصالة الرئيسية VIP', nameEn: 'Zone 1 - Main Hall VIP', capacity: 40, depositPercent: 10, packages: [50,80,120,100], packageNames: ['باقة 1','باقة 2','باقة 3','باقة 4'], packageActive: [true,true,true,true], active: true },
-  { id: 'Z2', name: 'Zone 2 - التراس المفتوح (Garden)', nameEn: 'Zone 2 - Open Terrace (Garden)', capacity: 30, depositPercent: 10, packages: [50,80,120,100], packageNames: ['باقة 1','باقة 2','باقة 3','باقة 4'], packageActive: [true,true,true,true], active: true },
-  { id: 'Z3', name: 'Zone 3 - قاعة الاجتماعات', nameEn: 'Zone 3 - Meeting Hall', capacity: 25, depositPercent: 10, packages: [50,80,120,100], packageNames: ['باقة 1','باقة 2','باقة 3','باقة 4'], packageActive: [true,true,true,true], active: true },
-  { id: 'Z4', name: 'Zone 4 - ركن العائلات', nameEn: 'Zone 4 - Family Corner', capacity: 20, depositPercent: 10, packages: [50,80,120,100], packageNames: ['باقة 1','باقة 2','باقة 3','باقة 4'], packageActive: [true,true,true,true], active: true }
+  { id: 'Z1', name: 'الصالة الرئيسية لكبار الزوار', nameEn: 'Zone 1 - Main Hall VIP', capacity: 40, depositPercent: 10, packages: [50,80,120,100], packageNames: ['باقة 1','باقة 2','باقة 3','باقة 4'], packageActive: [true,true,true,true], active: true },
+  { id: 'Z2', name: 'التراس المفتوح (الحديقة)', nameEn: 'Zone 2 - Open Terrace (Garden)', capacity: 30, depositPercent: 10, packages: [50,80,120,100], packageNames: ['باقة 1','باقة 2','باقة 3','باقة 4'], packageActive: [true,true,true,true], active: true },
+  { id: 'Z3', name: 'قاعة الاجتماعات', nameEn: 'Zone 3 - Meeting Hall', capacity: 25, depositPercent: 10, packages: [50,80,120,100], packageNames: ['باقة 1','باقة 2','باقة 3','باقة 4'], packageActive: [true,true,true,true], active: true },
+  { id: 'Z4', name: 'ركن العائلات', nameEn: 'Zone 4 - Family Corner', capacity: 20, depositPercent: 10, packages: [50,80,120,100], packageNames: ['باقة 1','باقة 2','باقة 3','باقة 4'], packageActive: [true,true,true,true], active: true }
 ];
 
 let zones = JSON.parse(localStorage.getItem('rest_zones_v2')) || JSON.parse(localStorage.getItem('rest_zones')) || defaultZones;
@@ -4174,6 +4198,7 @@ let notifVolume = Number(localStorage.getItem('rest_notif_volume') || 70);
 let cancelledVolume = Number(localStorage.getItem('rest_cancelled_volume') || 70);
 let doorBeepVolume = Number(localStorage.getItem('rest_door_beep_volume') || 70);
 
+const displayName = (u) => (currentLang === 'en' && u && u.nameEn) ? u.nameEn : ((u && u.name) || '');
 const zoneName = (z) => currentLang === 'en' ? (z.nameEn || z.name) : z.name;
 const zoneNameEn = (z) => z.nameEn || z.name; // دائماً إنجليزي (لرسائل الواتساب)
 function depositPercent(z) {
@@ -4312,7 +4337,7 @@ async function submitAuth() {
       await cloudLoad();
       cloudSubscribe();
       renderAll();
-      toast(t('auth.welcome') + ' ' + currentUser.name, 'success');
+      toast(t('auth.welcome') + ' ' + displayName(currentUser), 'success');
     } catch (e) {
       const m = (e && e.message) || '';
       showAuthError(
@@ -4348,7 +4373,7 @@ async function submitAuth() {
   applyAuthState();
   setRole(currentUser.role);
   renderAll();
-  toast(t('auth.welcome') + ' ' + currentUser.name, 'success');
+  toast(t('auth.welcome') + ' ' + displayName(currentUser), 'success');
 }
 
 async function doLogout() {
@@ -4386,12 +4411,14 @@ function renderUsersTable() {
   const wrap = document.getElementById('users-table');
   if (!wrap) return;
   if (users.length === 0) { wrap.innerHTML = emptyState('fa-users', t('empty.users'), ''); return; }
-  const rows = users.map(u => `
+  const rows = users.map(u => {
+    const dn = displayName(u);
+    return `
     <tr>
       <td class="cell-customer">
         <div style="display:flex; align-items:center; gap:8px;">
-          <div class="user-avatar" style="width:30px;height:30px;font-size:.75rem;">${escapeHtml((u.name||'?').charAt(0).toUpperCase())}</div>
-          <div><div style="font-weight:700;">${escapeHtml(u.name)}</div><div style="font-size:.75rem;color:var(--muted);">@${escapeHtml(u.username)}</div></div>
+          <div class="user-avatar" style="width:30px;height:30px;font-size:.75rem;">${escapeHtml((dn||'?').charAt(0).toUpperCase())}</div>
+          <div><div style="font-weight:700;">${escapeHtml(dn)}</div><div style="font-size:.75rem;color:var(--muted);">@${escapeHtml(u.username)}</div></div>
         </div>
       </td>
       <td><span class="badge badge-${u.role==='admin'?'danger':u.role==='staff'?'info':'zone'}">${t('role.'+u.role)}</span></td>
@@ -4402,7 +4429,8 @@ function renderUsersTable() {
         <button class="btn btn-ghost btn-sm" onclick="deleteUser('${jsSafe(u.id)}')" title="Delete"><i class="fa-solid fa-trash" style="color:var(--danger);"></i></button>
       </td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
   wrap.innerHTML = `<div class="table-wrap"><table><thead><tr>
     <th class="cell-customer">${t('users.user')}</th><th>${t('auth.role')}</th><th>${t('users.status')}</th><th>${t('col.actions')}</th>
   </tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -4460,7 +4488,7 @@ function deleteUser(id) {
   const u = users.find(x => x.id === id);
   if (!u) return;
   if (u.role === 'admin' && users.filter(x => x.role === 'admin' && x.active).length <= 1) { toast(t('users.lastAdmin'), 'error'); return; }
-  confirmAction(t('users.deleteUser'), t('users.deleteConfirm') + ' ' + u.name + '?').then(ok => {
+  confirmAction(t('users.deleteUser'), t('users.deleteConfirm') + ' ' + displayName(u) + '?').then(ok => {
     if (!ok) return;
     users = users.filter(x => x.id !== id);
     localStorage.setItem('rest_users', JSON.stringify(users));
@@ -4800,11 +4828,11 @@ function updateStats() {
       <div class="icon warning"><i class="fa-solid fa-hourglass-half"></i></div>
       <div class="label" data-i18n="stat.pending">${t('stat.pending')}</div>
       <div class="value num" style="color:${pending>0?'var(--danger)':'var(--success)'};">${pending}</div>
-      <div class="trend ${pending>0?'down':'up'}"><i class="fa-solid fa-${pending>0?'arrow-trend-down':'circle-check'}"></i> ${pending>0 ? 'needs attention' : 'all clear'}</div>
+      <div class="trend ${pending>0?'down':'up'}"><i class="fa-solid fa-${pending>0?'arrow-trend-down':'circle-check'}"></i> ${t(pending>0 ? 'dashboard.trendAttention' : 'dashboard.trendClear')}</div>
       ${sparkline([pending+1,pending+2,pending+1,pending,pending+1,pending,pending||1])}
     </div>
   `;
-  document.getElementById('zones-summary').textContent = `${zones.length} zones`;
+  document.getElementById('zones-summary').textContent = `${zones.length} ${t('zones.count')}`;
 }
 
 function formatMoney(n) {
@@ -5345,13 +5373,13 @@ function renderZones() {
           <div class="card-title"><i class="fa-solid fa-map-location-dot"></i> ${escapeHtml(zoneName(z))}</div>
           <div style="display:flex; align-items:center; gap:6px;">
             ${currentRole === 'admin' ? `<button class="btn btn-ghost btn-sm zone-edit-btn" onclick="openZoneEdit('${jsSafe(z.id)}')" title="${t('zones.edit')}"><i class="fa-solid fa-pen-to-square"></i></button>` : ''}
-            <span class="badge ${z.active ? 'badge-success' : 'badge-pending'}" data-i18n="${z.active ? 'status.available' : 'status.closed'}">${z.active ? 'متاح' : 'مغلق'}</span>
+            <span class="badge ${z.active ? 'badge-success' : 'badge-pending'}">${t(z.active ? 'status.available' : 'status.closed')}</span>
           </div>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
-          <div><div style="font-size:.75rem; color:var(--muted);">السعة</div><div style="font-weight:800; font-size:1.2rem;">${z.capacity}</div></div>
-          <div><div style="font-size:.75rem; color:var(--muted);">الحجوزات</div><div style="font-weight:800; font-size:1.2rem;">${zb.length}</div></div>
-          <div><div style="font-size:.75rem; color:var(--muted);">الضيوف</div><div style="font-weight:800; font-size:1.2rem;">${guests}</div></div>
+          <div><div style="font-size:.75rem; color:var(--muted);">${t('zones.capacityShort')}</div><div style="font-weight:800; font-size:1.2rem;">${z.capacity}</div></div>
+          <div><div style="font-size:.75rem; color:var(--muted);">${t('zones.bookings')}</div><div style="font-weight:800; font-size:1.2rem;">${zb.length}</div></div>
+          <div><div style="font-size:.75rem; color:var(--muted);">${t('zones.guests')}</div><div style="font-weight:800; font-size:1.2rem;">${guests}</div></div>
           <div><div style="font-size:.75rem; color:var(--muted);">${currentLang === 'ar' ? 'نسبة الديبوزيت' : 'Deposit %'}</div><div style="font-weight:800; font-size:1.2rem;" class="num">${depositPercent(z)}%</div></div>
         </div>
         <div class="zone-bar">
