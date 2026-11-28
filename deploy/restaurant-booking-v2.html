@@ -1651,10 +1651,6 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
           <button id="role-staff" onclick="setRole('staff')">Staff</button>
           <button id="role-door" onclick="setRole('door')">Door</button>
         </div>
-        <div id="user-menu" style="display:flex; align-items:center; gap:8px; border-left:1px solid var(--border); padding-left:10px; margin-left:4px;">
-          <div class="user-avatar" id="topbar-avatar" style="width:34px;height:34px;font-size:.8rem;">A</div>
-          <b id="topbar-username" style="font-size:.8rem;">—</b>
-        </div>
       </div>
     </header>
 
@@ -4380,14 +4376,6 @@ function applyAuthState() {
   // role switcher فقط للأدمن
   const rs = document.getElementById('role-switcher');
   if (rs) rs.style.display = (currentUser && currentRole === 'admin') ? '' : 'none';
-  const um = document.getElementById('user-menu');
-  if (um) um.style.display = currentUser ? 'flex' : 'none';
-  if (currentUser) {
-    const av = document.getElementById('topbar-avatar');
-    if (av) av.textContent = (currentUser.name || '?').charAt(0).toUpperCase();
-    const un = document.getElementById('topbar-username');
-    if (un) un.textContent = currentUser.name;
-  }
   const uc = document.getElementById('users-card');
   if (uc) uc.style.display = (currentUser && currentRole === 'admin') ? '' : 'none';
 }
