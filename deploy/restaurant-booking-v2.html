@@ -415,6 +415,7 @@ img { max-width: 100%; display: block; }
 .chart-line .line { fill: none; stroke: var(--primary); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .chart-line .dot { fill: var(--primary); stroke: var(--surface); stroke-width: 3; }
 .chart-line .dot-label { font-size: 10.5px; font-weight: 500; fill: var(--text-2); font-family: var(--font); letter-spacing: .01em; }
+.chart-line .date-label { font-size: 9.5px; font-weight: 500; fill: var(--muted); font-family: var(--font); }
 .chart-line .chart-val { font-size: 10px; font-weight: 800; fill: var(--brand); font-family: var(--font); }
 .chart-bars { width: 100%; height: 200px; display: flex; align-items: flex-end; gap: 6px; }
 .chart-bars .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
@@ -4897,14 +4898,15 @@ function renderCharts() {
     }
     const values = days.map(d => {
       const ds = dateIso(d);
-      return bookings.filter(b => b.date === ds).length;
+      return bookings.filter(b => !b.cancelled && b.date === ds).length;
     });
-    // أسماء الأيام كاملة — تُشتق من التاريخ الفعلي (صحيح لأي يوم، مش ثابت)
+    // أسماء الأيام والتاريخ كله مشتق من التاريخ الفعلي (صحيح لأي يوم، مش ثابت)
     const arDaysShort = ['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
     const enDaysShort = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     const labels = days.map(d => {
       return currentLang === 'ar' ? arDaysShort[d.getDay()] : enDaysShort[d.getDay()];
     });
+    const dates = days.map(d => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`);
     const W = lineEl.clientWidth || 320, H = window.matchMedia('(max-width: 768px)').matches ? 150 : 200, padX = 24, padY = 36; // ارتفاع 150 موبايل / 200 كمبيوتر + مسافة 24 + عرض مطابق للكارت (1:1)
     const rawMax = Math.max(1, ...values);
     const max = rawMax <= 4 ? rawMax + 1 : rawMax; // مقياس ذكي لما القيم صغيرة
@@ -4940,7 +4942,7 @@ function renderCharts() {
         <path class="line" d="${linePath}"/>
         ${pts.map((p,i) => {
           const anchor = i === 0 ? 'start' : (i === pts.length - 1 ? 'end' : 'middle');
-          return `<g><title>${escapeHtml(labels[i])}: ${p.v}</title><circle class="dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4"/></g><text class="chart-val" x="${p.x.toFixed(1)}" y="${(p.y-9).toFixed(1)}" text-anchor="${anchor}">${p.v}</text><text class="dot-label" x="${p.x.toFixed(1)}" y="${H-12}" text-anchor="${anchor}">${escapeHtml(labels[i])}</text>`;
+          return `<g><title>${escapeHtml(labels[i])} ${escapeHtml(dates[i])}: ${p.v}</title><circle class="dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4"/></g><text class="chart-val" x="${p.x.toFixed(1)}" y="${(p.y-9).toFixed(1)}" text-anchor="${anchor}">${p.v}</text><text class="dot-label" x="${p.x.toFixed(1)}" y="${H-24}" text-anchor="${anchor}">${escapeHtml(labels[i])}</text><text class="dot-label date-label" x="${p.x.toFixed(1)}" y="${H-10}" text-anchor="${anchor}">${escapeHtml(dates[i])}</text>`;
         }).join('')}
       </svg>
     `;
