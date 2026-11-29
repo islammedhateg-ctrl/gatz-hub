@@ -6382,21 +6382,13 @@ function copyAccount() {
    ============================================================ */
 function generateBookingId() {
   const used = new Set(bookings.map(b => String(b.id)));
-  // رقم عشوائي: جهازين أوفتлайн ما يطلّعوش نفس الـ ID في السحابة
-  const make = () => {
-    try {
-      const a = new Uint32Array(1);
-      (window.crypto || window.msCrypto).getRandomValues(a);
-      return 'BK-' + String(a[0] % 100000000).padStart(8, '0');
-    } catch (e) {
-      return 'BK-' + (String(Date.now()).slice(-7) + String(Math.floor(Math.random() * 100)).padStart(2, '0'));
-    }
-  };
-  let id = make();
-  let guard = 0;
-  while (used.has(id) && guard++ < 20) id = make();
+  // تسلسلي ثابت: يبدأ من 1001 ويزيد لحد ما نلاقي رقم مش مستخدم
+  let n = 1001;
+  while (used.has('BK-' + n)) n++;
+  const id = 'BK-' + n;
   const el = document.getElementById('b-id');
   if (el) el.value = id;
+  return id;
 }
 
 function saveBooking() {
