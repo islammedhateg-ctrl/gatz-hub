@@ -6605,8 +6605,14 @@ function b64urlDecode(s) {
   return new TextDecoder().decode(bytes);
 }
 function makeInviteCode(b) {
-  // ID الحجز بس — أقصر رابط ممكن، والبيانات بتتقرأ من الحجز وقت الفتح
-  return b64urlEncode(String(b.id || ''));
+  // بيانات الحجز مضمّنة في الرابط — الضيف يفتح الفورم من غير تسجيل دخول أو بيانات محلية
+  const parts = [
+    String(b.id || ''), String(b.name || ''), String(b.type || ''),
+    String(b.date || ''), String(b.start || ''), String(b.end || ''),
+    String(b.zoneId || ''), b.cancelled ? '1' : '0',
+    String(b.packageIndex == null ? '' : b.packageIndex), String(b.feePerPerson == null ? '' : b.feePerPerson)
+  ];
+  return b64urlEncode(parts.join('~'));
 }
 function parseInviteCode(code) {
   // توافق مع الصيغة القديمة: JSON مُشفَّر بـ encodeURIComponent
@@ -6614,7 +6620,12 @@ function parseInviteCode(code) {
     return JSON.parse(decodeURIComponent(code));
   }
   const p = b64urlDecode(code).split('~');
-  return { e: p[0], n: p[1], t: p[2], d: p[3], s: p[4], en: p[5], z: p[6] };
+  return {
+    e: p[0], n: p[1], t: p[2], d: p[3], s: p[4], en: p[5], z: p[6],
+    c: p[7] === '1', snapshot: p.length > 7,
+    pi: p[8] === undefined || p[8] === '' ? undefined : Number(p[8]),
+    fee: p[9] === undefined || p[9] === '' ? undefined : Number(p[9])
+  };
 }
 // حلّ بيانات الدعوة من الحجز الحالي — أي تعديل على الحجز ينعكس فوراً على الرابط/Tذكرة
 function resolveInviteData(raw) {
@@ -6635,9 +6646,10 @@ function resolveInviteData(raw) {
 function inviteBlockReason(data) {
   if (!data || !data.e) return currentLang === 'ar' ? 'رابط الدعوة غير صالح' : 'Invalid invite link';
   const bk = data.booking || bookings.find(b => b.id === data.e);
-  if (!bk) return currentLang === 'ar' ? 'الحجز المرتبط بالرابط غير موجود' : 'The booking for this invite no longer exists';
-  if (bk.cancelled) return currentLang === 'ar' ? 'هذا الحجز ملغي — مش ممكن التسجيل منه' : 'This booking is cancelled — registration is closed';
-  if (bk.date && bk.date < todayStr()) return currentLang === 'ar' ? 'هذا الحجز انتهى — مش ممكن التسجيل منه' : 'This booking has passed — registration is closed';
+  if (!bk && !data.snapshot) return currentLang === 'ar' ? 'الحجز المرتبط بالرابط غير موجود' : 'The booking for this invite no longer exists';
+  if (bk ? !!bk.cancelled : !!data.c) return currentLang === 'ar' ? 'هذا الحجز ملغي — مش ممكن التسجيل منه' : 'This booking is cancelled — registration is closed';
+  const date = bk ? bk.date : data.d;
+  if (date && date < todayStr()) return currentLang === 'ar' ? 'هذا الحجز انتهى — مش ممكن التسجيل منه' : 'This booking has passed — registration is closed';
   return '';
 }
 function inviteBaseUrl() {
@@ -6790,7 +6802,7 @@ function showGuestTicket(guest, data) {
   const d = data || {};
   const linkedBooking = bookings.find(b => b.id === guest.eventId || b.id === d.e) || {};
   const zone = zones.find(z => z.id === (d.z || linkedBooking.zoneId)) || { name: d.z || linkedBooking.zoneId || '', nameEn: d.z || linkedBooking.zoneId || '' };
-  const guestFee = Number(linkedBooking.feePerPerson) || 0;
+  const guestFee = Number(linkedBooking.feePerPerson ?? d.fee) || 0;
   const feeText = formatMoney(guestFee) + ' EGP';
   const startTime = d.s || linkedBooking.start || '';
   const endTime = d.en || linkedBooking.end || '';
@@ -6798,7 +6810,7 @@ function showGuestTicket(guest, data) {
   const linkedId = linkedBooking.id || d.e || guest.eventId || '—';
   const bookedBy = linkedBooking.name || d.n || guest.eventName || '—';
   const occasion = guestTicketTypeEn(d.t || linkedBooking.type || guest.eventName);
-  const packageText = guestTicketPackageEn(linkedBooking);
+  const packageText = guestTicketPackageEn(linkedBooking.packageIndex != null ? linkedBooking : { packageIndex: d.pi, zoneId: d.z || linkedBooking.zoneId });
 
   const container = document.getElementById('guest-ticket-content');
   container.className = 'ticket gp-ticket';
