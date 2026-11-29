@@ -703,7 +703,7 @@ body.big-targets .switch::after { width: 24px; height: 24px; }
 }
 .stat-card .trend.up { color: var(--success); }
 .stat-card .trend.down { color: var(--danger); }
-.stat-card .spark { position: absolute; bottom: 8px; inset-inline-end: 12px; opacity: .5; }
+.stat-card .trend.flat { color: var(--muted); }
 
 /* Badges */
 .badge {
@@ -3026,6 +3026,9 @@ const I18N = {
     'action.update': 'حفظ التعديلات',
     'stat.totalBookings': 'إجمالي الحجوزات',
     'stat.thisMonth': 'هذا الشهر',
+    'stat.awaitingVerification': 'بانتظار التحقق',
+    'stat.collected': 'محصّل',
+    'stat.none': 'لا يوجد',
     'stat.guests': 'الحضور هذا الشهر (فعلي/متوقع)',
     'stat.deposit': 'إجمالي الديبوزيت',
     'stat.pending': 'تحويلات معلّقة',
@@ -3450,6 +3453,9 @@ const I18N = {
     'action.update': 'Save Changes',
     'stat.totalBookings': 'Total Bookings',
     'stat.thisMonth': 'This month',
+    'stat.awaitingVerification': 'Awaiting verification',
+    'stat.collected': 'Collected',
+    'stat.none': 'None',
     'stat.guests': 'Guests this month (in/expected)',
     'stat.deposit': 'Total Deposits',
     'stat.pending': 'Pending Transfers',
@@ -4811,37 +4817,39 @@ function updateStats() {
   const checked = monthActive.reduce((s,b) => s + (b.checkedIn||0), 0);
   const deposit = active.reduce((s,b) => s + (b.deposit||0), 0);
   const pending = active.filter(isPendingTransfer).length;
-  // render stat cards
+  // render stat cards — كل مؤشر بيعبر عن حالة حقيقية، من غير رسوم ديكوراتية
   const grid = document.getElementById('stats-grid');
   if (!grid) return;
+  const guestPct = expected ? Math.round(checked / expected * 100) : 0;
+  const guestState = checked > 0 ? 'up' : 'flat';
+  const guestIcon = checked > 0 ? 'arrow-trend-up' : 'minus';
+  const depositState = pending > 0 ? 'down' : (deposit > 0 ? 'up' : 'flat');
+  const depositIcon = pending > 0 ? 'clock' : (deposit > 0 ? 'circle-check' : 'minus');
+  const depositText = pending > 0 ? t('stat.awaitingVerification') : (deposit > 0 ? t('stat.collected') : t('stat.none'));
   grid.innerHTML = `
     <div class="stat-card">
       <div class="icon primary"><i class="fa-solid fa-calendar-check"></i></div>
       <div class="label" data-i18n="stat.totalBookings">${t('stat.totalBookings')}</div>
       <div class="value num">${total}</div>
       <div class="trend"><i class="fa-solid fa-calendar-days"></i> ${t('stat.thisMonth')}</div>
-      ${sparkline([3,5,4,6,5,7,total||1])}
     </div>
     <div class="stat-card">
       <div class="icon success"><i class="fa-solid fa-users"></i></div>
       <div class="label" data-i18n="stat.guests">${t('stat.guests')}</div>
       <div class="value num">${checked} / ${expected}</div>
-      <div class="trend up"><i class="fa-solid fa-arrow-trend-up"></i> ${expected ? Math.round(checked/expected*100) : 0}%</div>
-      ${sparkline([1,2,3,2,4,3,checked||1])}
+      <div class="trend ${guestState}"><i class="fa-solid fa-${guestIcon}"></i> ${guestPct}%</div>
     </div>
     <div class="stat-card">
       <div class="icon info"><i class="fa-solid fa-sack-dollar"></i></div>
       <div class="label" data-i18n="stat.deposit">${t('stat.deposit')}</div>
       <div class="value num">${formatMoney(deposit)}</div>
-      <div class="trend up"><i class="fa-solid fa-arrow-trend-up"></i></div>
-      ${sparkline([2,4,3,5,4,6,deposit ? 7 : 1])}
+      <div class="trend ${depositState}"><i class="fa-solid fa-${depositIcon}"></i> ${depositText}</div>
     </div>
     <div class="stat-card">
       <div class="icon warning"><i class="fa-solid fa-hourglass-half"></i></div>
       <div class="label" data-i18n="stat.pending">${t('stat.pending')}</div>
       <div class="value num" style="color:${pending>0?'var(--danger)':'var(--success)'};">${pending}</div>
       <div class="trend ${pending>0?'down':'up'}"><i class="fa-solid fa-${pending>0?'arrow-trend-down':'circle-check'}"></i> ${t(pending>0 ? 'dashboard.trendAttention' : 'dashboard.trendClear')}</div>
-      ${sparkline([pending+1,pending+2,pending+1,pending,pending+1,pending,pending||1])}
     </div>
   `;
   document.getElementById('zones-summary').textContent = `${zones.length} ${t('zones.count')}`;
@@ -4855,18 +4863,6 @@ function cur() { return currentLang === 'ar' ? 'ج.م' : 'EGP'; }
 // تحويل "{ Pending }" = حجز تحويل لحظي غير معتمد وغير ملغي
 function isPendingTransfer(b) {
   return b.payment === 'تحويل لحظي' && !b.verified && !b.cancelled;
-}
-
-function sparkline(data) {
-  const w = 80, h = 28, pad = 2;
-  const max = Math.max(...data), min = Math.min(...data);
-  const range = (max - min) || 1;
-  const pts = data.map((v,i) => {
-    const x = pad + (i/(data.length-1))*(w-pad*2);
-    const y = h - pad - ((v-min)/range)*(h-pad*2);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(' ');
-  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
 }
 
 function updatePendingBadge() {
