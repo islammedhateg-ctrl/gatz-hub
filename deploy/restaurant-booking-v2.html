@@ -5158,7 +5158,7 @@ function buildBookingsTable(list, compact = false) {
           </div>
         </td>
         <td><span style="font-weight:600;">${escapeHtml(b.id)}</span></td>
-        <td>${escapeHtml(b.date)}<br><small style="color:var(--muted);">${b.start} – ${b.end}</small></td>
+        <td dir="ltr"><span style="font-weight:600;">${escapeHtml(formatNumericDate(b.date))}</span><br><small style="color:var(--muted);">${b.start} – ${b.end}</small></td>
         <td><span class="badge badge-zone">${escapeHtml(zoneName(zone))}</span></td>
         <td><span class="num" style="font-weight:700; color:var(--success);">${b.checkedIn}</span> / ${b.guests}</td>
         <td>
@@ -5808,6 +5808,11 @@ const dateMonthsEN = ['January','February','March','April','May','June','July','
 function dateParts(iso) {
   const p = String(iso || '').split('-');
   return { y: Number(p[0]), m: Number(p[1]), d: Number(p[2]) };
+}
+function formatNumericDate(iso) {
+  const p = dateParts(iso);
+  if (!p.y || !p.m || !p.d) return '—';
+  return `${String(p.d).padStart(2,'0')}/${String(p.m).padStart(2,'0')}/${p.y}`;
 }
 function formatDateLabel(iso) {
   const p = dateParts(iso);
