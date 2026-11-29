@@ -5096,7 +5096,7 @@ function renderTodayOverview() {
           <span class="tr-id" style="font-weight:800; color:var(--primary); font-family:monospace;">${escapeHtml(b.id)}</span>
           <span class="tr-name" style="font-weight:700;" title="${escapeHtml(b.name)}">${escapeHtml(b.name)}</span>
           <span class="tr-zone" style="color:var(--muted);" title="${escapeHtml(zoneName(zone))}">${escapeHtml(zoneName(zone))}</span>
-          <span class="tr-time" style="color:var(--muted); font-variant-numeric:tabular-nums;">${b.start}–${b.end}</span>
+          <span class="tr-time" style="color:var(--muted); font-variant-numeric:tabular-nums;">${escapeHtml(formatTimeRange(b.start, b.end))}</span>
           <span class="tr-att" style="color:var(--success); font-weight:700; font-variant-numeric:tabular-nums;">${b.checkedIn}/${b.guests}</span>
           <button class="btn btn-ghost btn-sm" onclick="openBookingDetails('${jsSafe(b.id)}')" title="${b.id}"><i class="fa-solid fa-eye"></i></button>
         </div>
@@ -5158,7 +5158,7 @@ function buildBookingsTable(list, compact = false) {
           </div>
         </td>
         <td><span style="font-weight:600;">${escapeHtml(b.id)}</span></td>
-        <td dir="ltr"><span style="font-weight:600;">${escapeHtml(formatNumericDate(b.date))}</span><br><small style="color:var(--muted);">${b.start} – ${b.end}</small></td>
+        <td dir="ltr"><span style="font-weight:600;">${escapeHtml(formatNumericDate(b.date))}</span><br><small style="color:var(--muted);">${escapeHtml(formatTimeRange(b.start, b.end))}</small></td>
         <td><span class="badge badge-zone">${escapeHtml(zoneName(zone))}</span></td>
         <td><span class="num" style="font-weight:700; color:var(--success);">${b.checkedIn}</span> / ${b.guests}</td>
         <td>
@@ -6047,9 +6047,13 @@ function timeTo12(v) {
   let h12 = h % 12; if (h12 === 0) h12 = 12;
   return { h12, m, ap };
 }
-function formatTimeDisplay(v) {
+function formatTimeDisplay(v, lang = currentLang) {
   const t = timeTo12(v);
-  return String(t.h12).padStart(2, '0') + ':' + String(t.m).padStart(2, '0') + ' ' + t.ap;
+  const ap = lang === 'ar' ? (t.ap === 'AM' ? 'ص' : 'م') : t.ap;
+  return t.h12 + ':' + String(t.m).padStart(2, '0') + ' ' + ap;
+}
+function formatTimeRange(start, end, lang = currentLang) {
+  return formatTimeDisplay(start, lang) + ' – ' + formatTimeDisplay(end, lang);
 }
 /* ساعة احترافية — صباح/مساء وشبكة أوقات بزيادة ٣٠ دقيقة */
 function timeSlotsFor(period) {
@@ -6336,8 +6340,8 @@ function nextStep() {
     if (conflict) {
       confirmAction(currentLang === 'ar' ? 'تعارض حجز' : 'Booking conflict',
         currentLang === 'ar'
-          ? `المنطقة محجوزة لـ ${conflict.name} (${conflict.start}-${conflict.end}). متابعة؟`
-          : `Zone booked for ${conflict.name} (${conflict.start}-${conflict.end}). Continue?`).then(ok => {
+          ? `المنطقة محجوزة لـ ${conflict.name} (${formatTimeRange(conflict.start, conflict.end, 'ar')}). متابعة؟`
+          : `Zone booked for ${conflict.name} (${formatTimeRange(conflict.start, conflict.end, 'en')}). Continue?`).then(ok => {
         if (ok) { currentStep = 3; updateStepper(); }
       });
       return;
@@ -6665,11 +6669,11 @@ function openInviteModal() {
   eventInfo.innerHTML = `
     <div style="font-weight:800; font-size:1rem;">🎉 ${escapeHtml(b.name)}</div>
     <div style="font-size:.82rem; color:var(--muted); margin-top:3px;">
-      ${escapeHtml(b.type)} · ${escapeHtml(b.date)} (${b.start}–${b.end}) · ${escapeHtml(zoneName(zone))}
+      ${escapeHtml(b.type)} · ${escapeHtml(b.date)} (${escapeHtml(formatTimeRange(b.start, b.end))}) · ${escapeHtml(zoneName(zone))}
     </div>
   `;
   // رسالة واتساب دائماً بالإنجليزية في كلا اللغتين
-  const waMsg = `🎉 You're invited to ${b.name}!\n📅 ${b.date} · ${b.start}–${b.end}\n📍 ${zoneNameEn(zone)}\n\nTap the link to register and get your entry QR:\n${link}`;
+  const waMsg = `🎉 You're invited to ${b.name}!\n📅 ${b.date} · ${formatTimeRange(b.start, b.end, 'en')}\n📍 ${zoneNameEn(zone)}\n\nTap the link to register and get your entry QR:\n${link}`;
   document.getElementById('invite-wa-btn').href = `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
   document.getElementById('invite-modal').classList.add('open');
   closeModal('qr-modal');
@@ -7090,7 +7094,7 @@ function openBookingDetails(id) {
     ['details.type', trValue(b.type)],
     ['details.zone', zoneName(zone)],
     ['details.date', b.date],
-    ['details.time', `${b.start} – ${b.end}`],
+    ['details.time', formatTimeRange(b.start, b.end)],
     ['details.guests', `${b.checkedIn} / ${b.guests}`],
     ['details.deposit', `${formatMoney(b.deposit)} ${cur()}`],
     ['details.payment', trValue(b.payment)],
@@ -7130,7 +7134,7 @@ GATZ_WORD_IMG.src = 'gatz-word-text.png';
 // ملاحظة: صورة QR لا تُرفق عبر wa.me (نص فقط) — الكود يظهر في التطبيق ويُذكر في الرسالة.
 function buildCustomerWaMessage(b) {
   const zone = zones.find(z => z.id === b.zoneId) || { name: b.zoneId, nameEn: b.zoneId };
-  const ticket = `╔═══════════════════════════╗\n     🎫  Gatz. Hub Reservation\n     Booking Confirmation\n╚═══════════════════════════╝\n\n👤 Customer: ${b.name}\n🔢 Booking ID: ${b.id}\n📅 Date: ${b.date}\n⏰ Time: ${b.start} – ${b.end}\n📍 Zone: ${zoneNameEn(zone)}\n👥 Guests: ${b.guests}\n💰 Deposit: ${formatMoney(b.deposit)} EGP`;
+  const ticket = `╔═══════════════════════════╗\n     🎫  Gatz. Hub Reservation\n     Booking Confirmation\n╚═══════════════════════════╝\n\n👤 Customer: ${b.name}\n🔢 Booking ID: ${b.id}\n📅 Date: ${b.date}\n⏰ Time: ${formatTimeRange(b.start, b.end, 'en')}\n📍 Zone: ${zoneNameEn(zone)}\n👥 Guests: ${b.guests}\n💰 Deposit: ${formatMoney(b.deposit)} EGP`;
   const invite = `\n\n────────────────────\n👥 Invite friends to get their own entry QR:\n${buildInviteLink(b)}\n\nThank you for choosing Gatz. Hub 🌟`;
   return ticket + invite;
 }
@@ -7338,7 +7342,7 @@ function showBookingSuccess(id) {
   currentQrBookingId = id;
   const zone = zones.find(z => z.id === b.zoneId);
   document.getElementById('success-summary').textContent =
-    `${b.name} · ${b.id} · ${b.date} (${b.start}–${b.end}) · ${zone ? zoneName(zone) : b.zoneId}`;
+    `${b.name} · ${b.id} · ${b.date} (${formatTimeRange(b.start, b.end)}) · ${zone ? zoneName(zone) : b.zoneId}`;
   document.getElementById('success-modal').classList.add('open');
 }
 function copySuccessWa() {
@@ -7732,7 +7736,7 @@ function renderCalendarDayInfo(dateStr) {
         <div class="user-avatar" style="width:28px;height:28px;font-size:.7rem;">${escapeHtml((b.name||'?').charAt(0).toUpperCase())}</div>
         <div style="flex:1; min-width:0;">
           <div style="font-weight:700; font-size:.85rem;">${escapeHtml(b.name)} <span class="badge ${ver}" style="font-size:.6rem;">${b.verified?t('filter.verified'):t('filter.pending')}</span></div>
-          <div style="color:var(--muted); font-size:.75rem;">${escapeHtml(zoneName(zone))} · ${b.start}-${b.end} · ${b.guests} ${rtl?'ضيف':'g'} · ${escapeHtml(b.id)}</div>
+          <div style="color:var(--muted); font-size:.75rem;">${escapeHtml(zoneName(zone))} · ${escapeHtml(formatTimeRange(b.start, b.end))} · ${b.guests} ${rtl?'ضيف':'g'} · ${escapeHtml(b.id)}</div>
         </div>
         <i class="fa-solid fa-chevron-${rtl?'left':'right'}" style="color:var(--muted); font-size:.7rem;"></i>
       </div>`;
@@ -8743,7 +8747,7 @@ function lookupBookingForDoor() {
   document.getElementById('door-b-zone').textContent = zoneName(zone);
   document.getElementById('door-b-id').textContent = b.id;
   document.getElementById('door-b-type').textContent = b.type;
-  document.getElementById('door-b-time').innerHTML = `${escapeHtml(b.date)} <span dir="ltr">(${escapeHtml(b.start)} – ${escapeHtml(b.end)})</span>`;
+  document.getElementById('door-b-time').innerHTML = `${escapeHtml(b.date)} <span dir="ltr">(${escapeHtml(formatTimeRange(b.start, b.end))})</span>`;
   document.getElementById('door-checked-in').textContent = b.checkedIn;
   document.getElementById('door-expected').textContent = b.guests;
   updateProgressRing(b.checkedIn, b.guests);
