@@ -6643,7 +6643,8 @@ function inviteBlockReason(data) {
 function inviteBaseUrl() {
   const configured = (publicAppUrl || '').trim();
   if (configured) return configured.replace(/\/+$/, '');
-  return location.href.split('#')[0].split('?')[0];
+  // رابط منشور ثابت — عشان الدعوة تفتح عند الضيوف حتى لو الموظف فاتح من localhost
+  return 'https://gatz-hub.pages.dev/restaurant-booking-v2';
 }
 // بناء رابط الدعوة: كود قصير في الـ hash
 function buildInviteLink(b) {
@@ -6699,7 +6700,7 @@ function handleInviteHash() {
     currentInviteData = data;
     const zone = zones.find(z => z.id === data.z) || { name: data.z, nameEn: data.z };
     const desc = document.getElementById('guestreg-event-desc');
-    if (desc) desc.textContent = `${data.n} · ${data.t} · ${data.d} (${data.s}–${data.en}) · ${zoneName(zone)}`;
+    if (desc) desc.textContent = `${data.n} · ${data.t} · ${data.d} (${formatTimeRange(data.s, data.en)}) · ${zoneName(zone)}`;
     document.getElementById('guest-register-modal').classList.add('open');
     return true;
   } catch (e) {
@@ -6791,7 +6792,9 @@ function showGuestTicket(guest, data) {
   const zone = zones.find(z => z.id === (d.z || linkedBooking.zoneId)) || { name: d.z || linkedBooking.zoneId || '', nameEn: d.z || linkedBooking.zoneId || '' };
   const guestFee = Number(linkedBooking.feePerPerson) || 0;
   const feeText = formatMoney(guestFee) + ' EGP';
-  const timeText = ((d.s || linkedBooking.start || '') + ' – ' + (d.en || linkedBooking.end || '')).trim() || '—';
+  const startTime = d.s || linkedBooking.start || '';
+  const endTime = d.en || linkedBooking.end || '';
+  const timeText = (startTime && endTime) ? formatTimeRange(startTime, endTime, 'en') : '—';
   const linkedId = linkedBooking.id || d.e || guest.eventId || '—';
   const bookedBy = linkedBooking.name || d.n || guest.eventName || '—';
   const occasion = guestTicketTypeEn(d.t || linkedBooking.type || guest.eventName);
