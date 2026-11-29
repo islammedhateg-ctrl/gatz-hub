@@ -3025,6 +3025,7 @@ const I18N = {
     'action.save': 'حفظ',
     'action.update': 'حفظ التعديلات',
     'stat.totalBookings': 'إجمالي الحجوزات',
+    'stat.thisMonth': 'هذا الشهر',
     'stat.guests': 'الحضور هذا الشهر (فعلي/متوقع)',
     'stat.deposit': 'إجمالي الديبوزيت',
     'stat.pending': 'تحويلات معلّقة',
@@ -3448,6 +3449,7 @@ const I18N = {
     'action.save': 'Save',
     'action.update': 'Save Changes',
     'stat.totalBookings': 'Total Bookings',
+    'stat.thisMonth': 'This month',
     'stat.guests': 'Guests this month (in/expected)',
     'stat.deposit': 'Total Deposits',
     'stat.pending': 'Pending Transfers',
@@ -4802,9 +4804,9 @@ function renderAll() {
    ============================================================ */
 function updateStats() {
   const active = bookings.filter(b => !b.cancelled);
-  const total = active.length;
   const monthKey = dateIso().slice(0, 7);
   const monthActive = active.filter(b => String(b.date || '').slice(0, 7) === monthKey);
+  const total = monthActive.length;
   const expected = monthActive.reduce((s,b) => s + (b.guests||0), 0);
   const checked = monthActive.reduce((s,b) => s + (b.checkedIn||0), 0);
   const deposit = active.reduce((s,b) => s + (b.deposit||0), 0);
@@ -4817,7 +4819,7 @@ function updateStats() {
       <div class="icon primary"><i class="fa-solid fa-calendar-check"></i></div>
       <div class="label" data-i18n="stat.totalBookings">${t('stat.totalBookings')}</div>
       <div class="value num">${total}</div>
-      <div class="trend up"><i class="fa-solid fa-arrow-trend-up"></i> +${Math.max(1, Math.round(total*0.1))}</div>
+      <div class="trend"><i class="fa-solid fa-calendar-days"></i> ${t('stat.thisMonth')}</div>
       ${sparkline([3,5,4,6,5,7,total||1])}
     </div>
     <div class="stat-card">
