@@ -3025,7 +3025,7 @@ const I18N = {
     'action.save': 'حفظ',
     'action.update': 'حفظ التعديلات',
     'stat.totalBookings': 'إجمالي الحجوزات',
-    'stat.guests': 'الحضور (فعلي/متوقع)',
+    'stat.guests': 'الحضور هذا الشهر (فعلي/متوقع)',
     'stat.deposit': 'إجمالي الديبوزيت',
     'stat.pending': 'تحويلات معلّقة',
     'bookings.title': 'سجل الحجوزات',
@@ -3448,7 +3448,7 @@ const I18N = {
     'action.save': 'Save',
     'action.update': 'Save Changes',
     'stat.totalBookings': 'Total Bookings',
-    'stat.guests': 'Guests (in/expected)',
+    'stat.guests': 'Guests this month (in/expected)',
     'stat.deposit': 'Total Deposits',
     'stat.pending': 'Pending Transfers',
     'bookings.title': 'Bookings',
@@ -4803,8 +4803,10 @@ function renderAll() {
 function updateStats() {
   const active = bookings.filter(b => !b.cancelled);
   const total = active.length;
-  const expected = active.reduce((s,b) => s + (b.guests||0), 0);
-  const checked = active.reduce((s,b) => s + (b.checkedIn||0), 0);
+  const monthKey = dateIso().slice(0, 7);
+  const monthActive = active.filter(b => String(b.date || '').slice(0, 7) === monthKey);
+  const expected = monthActive.reduce((s,b) => s + (b.guests||0), 0);
+  const checked = monthActive.reduce((s,b) => s + (b.checkedIn||0), 0);
   const deposit = active.reduce((s,b) => s + (b.deposit||0), 0);
   const pending = active.filter(isPendingTransfer).length;
   // render stat cards
