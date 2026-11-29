@@ -6712,7 +6712,7 @@ function handleInviteHash() {
     currentInviteData = data;
     const zone = zones.find(z => z.id === data.z) || { name: data.z, nameEn: data.z };
     const desc = document.getElementById('guestreg-event-desc');
-    if (desc) desc.textContent = `${data.n} · ${data.t} · ${data.d} (${formatTimeRange(data.s, data.en)}) · ${zoneName(zone)}`;
+    if (desc) desc.textContent = `${data.n} · ${trValue(data.t)} · ${data.d} (${formatTimeRange(data.s, data.en)}) · ${zoneName(zone)}`;
     document.getElementById('guest-register-modal').classList.add('open');
     return true;
   } catch (e) {
