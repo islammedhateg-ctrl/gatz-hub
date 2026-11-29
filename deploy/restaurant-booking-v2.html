@@ -1988,6 +1988,7 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
                   <div class="has-icon"><i class="fa-solid fa-hashtag field-icon"></i>
                     <input class="input" type="text" id="b-id" readonly style="background:var(--surface-2); font-weight:800;">
                   </div>
+                  <div id="booking-id-hint" data-i18n="booking.offlineBlocked" style="display:none; color:var(--danger); font-size:.78rem; margin-top:4px;">الاتصال غير متاح — مش هينفع تأكيد الحجز دلوقتي</div>
                 </div>
                 <div class="form-group">
                   <label data-i18n="field.name">اسم العميل <span class="req">*</span></label>
@@ -3273,6 +3274,7 @@ const I18N = {
     'install.hint': 'أضف Gatz. Hub إلى شاشتك الرئيسية',
     'install.action': 'تثبيت',
     'offline.message': 'أنت غير متصل — وضع Offline',
+    'booking.offlineBlocked': 'الاتصال غير متاح — مش هينفع تأكيد الحجز دلوقتي',
     'settings.notifVolume': 'حجم صوت الإشعارات',
     'settings.doorBeepVolume': 'حجم صوت الباب',
     'settings.notifSoundStyle': 'نغمة الإشعارات',
@@ -3695,6 +3697,7 @@ const I18N = {
     'install.hint': 'Add Gatz. Hub to your home screen',
     'install.action': 'Install',
     'offline.message': 'You are offline — Offline mode',
+    'booking.offlineBlocked': 'Connection unavailable — booking cannot be confirmed now',
     'settings.notifVolume': 'Notification volume',
     'settings.doorBeepVolume': 'Door beep volume',
     'settings.notifSoundStyle': 'Notification sound',
@@ -4052,6 +4055,7 @@ let publicAppUrl = localStorage.getItem('rest_public_url_v2') || '';
 let currentReceiptBase64 = '';
 let activeDoorBookingId = null;
 let editingBookingId = null;
+let openingEditFor = null;
 const DRAFT_KEY = 'rest_booking_draft';
 const DRAFT_TTL_DAYS = 7;
 let formDirty = false;
@@ -4545,7 +4549,8 @@ function showTab(tabId, btn) {
     editingBookingId = null;
     document.getElementById('b-id').readOnly = false;
     document.getElementById('btn-submit').innerHTML = `<i class="fa-solid fa-check"></i> <span data-i18n="action.confirm">تأكيد الحجز</span>`;
-    generateBookingId(); renderZoneCards(); resetCustomerSearch(); currentStep = 1; updateStepper();
+    if (!openingEditFor) { reservedBookingId = null; reserveBookingId(); }
+    renderZoneCards(); resetCustomerSearch(); currentStep = 1; updateStepper();
     updateDateMin();
     applyI18n();
     cleanExpiredDraft();
@@ -4667,7 +4672,7 @@ window.onload = () => {
   const puInit = document.getElementById('set-public-url'); if (puInit) puInit.value = publicAppUrl;
   document.getElementById('display-account-num').innerText = accountNumber;
   setRole(currentRole);
-  generateBookingId();
+  setBookingSubmitState(false);
   renderAll();
   updateStepper();
   applyI18n();
@@ -6380,18 +6385,58 @@ function copyAccount() {
 /* ============================================================
    SAVE BOOKING
    ============================================================ */
-function generateBookingId() {
-  const used = new Set(bookings.map(b => String(b.id)));
-  // تسلسلي ثابت: يبدأ من 1001 ويزيد لحد ما نلاقي رقم مش مستخدم
-  let n = 1001;
-  while (used.has('BK-' + n)) n++;
-  const id = 'BK-' + n;
-  const el = document.getElementById('b-id');
-  if (el) el.value = id;
-  return id;
+let reservedBookingId = null;
+let idReservePromise = null;
+
+function setBookingSubmitState(ok) {
+  const btn = document.getElementById('btn-submit');
+  if (btn) {
+    btn.disabled = !ok;
+    btn.style.opacity = ok ? '' : '0.55';
+    btn.style.cursor = ok ? '' : 'not-allowed';
+  }
+  const hint = document.getElementById('booking-id-hint');
+  if (hint) hint.style.display = ok ? 'none' : 'block';
 }
 
-function saveBooking() {
+// الرقم بيجيلنا من عدّاد مركزي في Supabase — متسلسل ومفيش تكرار حتى مع جهازين.
+// لو السحابة مش متاحة تماماً (وضع محلي بس) نستخدم تسلسل محلي.
+async function reserveBookingId(force = false) {
+  const el = document.getElementById('b-id');
+  if (editingBookingId && !force) { setBookingSubmitState(true); return el ? el.value : null; }
+  if (!force && reservedBookingId && el && el.value === reservedBookingId) { setBookingSubmitState(true); return reservedBookingId; }
+  if (idReservePromise) return idReservePromise;
+  idReservePromise = (async () => {
+    try {
+      if (!CLOUD.enabled) {
+        const used = new Set(bookings.map(b => String(b.id)));
+        let n = 1001;
+        while (used.has('BK-' + n)) n++;
+        reservedBookingId = 'BK-' + n;
+      } else {
+        if (!navigator.onLine || !CLOUD.client) throw new Error('offline');
+        const { data, error } = await CLOUD.client.rpc('next_booking_id');
+        if (error || !data) throw error || new Error('counter unavailable');
+        reservedBookingId = String(data);
+      }
+      if (el) el.value = reservedBookingId;
+      setBookingSubmitState(true);
+      return reservedBookingId;
+    } catch (e) {
+      reservedBookingId = null;
+      if (el) el.value = '';
+      setBookingSubmitState(false);
+      return null;
+    } finally { idReservePromise = null; }
+  })();
+  return idReservePromise;
+}
+
+async function saveBooking() {
+  if (!editingBookingId) {
+    const reserved = await reserveBookingId();
+    if (!reserved) { toast(t('booking.offlineBlocked'), 'error'); return; }
+  }
   const name = document.getElementById('b-name').value.trim();
   const phone = document.getElementById('b-phone').value.trim();
   const whatsapp = document.getElementById('b-whatsapp').value.trim();
@@ -6476,8 +6521,9 @@ function saveBooking() {
     // مسودة قديمة ممكن تحمل ID استخدمه بالفعل — جدّده قبل الحفظ
     let newId = document.getElementById('b-id').value;
     if (bookings.some(x => x.id === newId)) {
-      generateBookingId();
+      await reserveBookingId(true);
       newId = document.getElementById('b-id').value;
+      if (!newId) { toast(t('booking.offlineBlocked'), 'error'); return; }
     }
     const newBooking = { id: newId, checkedIn: 0, ...bookingData };
     bookings.unshift(newBooking);
@@ -6505,7 +6551,7 @@ function saveBooking() {
   renderPackageOptions(0);
   currentStep = 1;
   updateStepper();
-  generateBookingId();
+  reservedBookingId = null; reserveBookingId();
   renderZoneCards();
   resetCustomerSearch();
   const finalId = existing ? existing.id : (bookings[0] && bookings[0].id);
@@ -6971,11 +7017,14 @@ function editBooking(id) {
   const b = bookings.find(x => x.id === id);
   if (!b || expiredActionBlocked(b)) return;
   // Switch first (showTab resets edit state), then set edit mode
+  openingEditFor = id;
   showTab('new-booking', document.querySelector('[data-tab=new-booking]'));
+  openingEditFor = null;
   editingBookingId = id;
   // Fill form
   document.getElementById('b-id').value = b.id;
   document.getElementById('b-id').readOnly = true;
+  setBookingSubmitState(true);
   document.getElementById('b-name').value = b.name || '';
   document.getElementById('b-phone').value = b.phone || '';
   document.getElementById('b-whatsapp').value = b.whatsapp || '';
@@ -8284,7 +8333,18 @@ function dismissInstall() {
 function updateOnlineStatus() {
   const banner = document.getElementById('offline-banner');
   if (!banner) return;
-  banner.style.display = navigator.onLine ? 'none' : 'block';
+  const online = navigator.onLine;
+  banner.style.display = online ? 'none' : 'block';
+  const nb = document.getElementById('new-booking');
+  if (!nb || !nb.classList.contains('active') || editingBookingId) return;
+  const el = document.getElementById('b-id');
+  if (!online) {
+    reservedBookingId = null;
+    if (el) el.value = '';
+    setBookingSubmitState(false);
+  } else if (el && !el.value) {
+    reserveBookingId();
+  }
 }
 window.addEventListener('online', updateOnlineStatus);
 window.addEventListener('offline', updateOnlineStatus);
