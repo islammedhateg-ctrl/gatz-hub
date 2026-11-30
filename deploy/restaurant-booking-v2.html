@@ -8669,11 +8669,12 @@ function handleScannedCode(code) {
       toast((currentLang === 'ar' ? 'ضيف: ' : 'Guest: ') + g.name + ' ✅' + (counterWarn ? ' — ' + counterWarn : ''), counterWarn ? 'warning' : 'success');
       if (navigator.vibrate) navigator.vibrate(120);
       // اعرض بطاقة الضيف في البوابة
+      const zone = bk ? (zones.find(z => z.id === bk.zoneId) || { name: bk.zoneId, nameEn: bk.zoneId }) : null;
       document.getElementById('door-b-name').textContent = g.name;
-      document.getElementById('door-b-zone').textContent = guestEventLabel(g);
+      document.getElementById('door-b-zone').textContent = zone ? zoneName(zone) : (guestEventLabel(g) || '—');
       document.getElementById('door-b-id').textContent = g.id;
       document.getElementById('door-b-type').textContent = t('guests.invited');
-      document.getElementById('door-b-time').textContent = g.birthdate || '—';
+      document.getElementById('door-b-time').innerHTML = bk ? `${escapeHtml(bk.date)} <span dir="ltr">(${escapeHtml(formatTimeRange(bk.start, bk.end))})</span>` : (g.birthdate || '—');
       document.getElementById('door-checked-in').textContent = g.checkedIn ? 1 : 0;
       document.getElementById('door-expected').textContent = 1;
       updateProgressRing(g.checkedIn ? 1 : 0, 1);
