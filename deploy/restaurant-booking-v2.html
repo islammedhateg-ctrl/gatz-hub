@@ -7165,6 +7165,13 @@ function openBookingDetails(id) {
       <div class="receipt-phone-label" data-i18n="details.receiptHint">اضغط على الإيصال لتكبيره</div>
     </div>` : ''}
   `;
+  const footer = document.querySelector('#details-modal .modal-footer');
+  if (footer) {
+    footer.innerHTML = `
+      <button class="btn btn-success btn-sm" onclick="sendBookingConfirmWhatsApp('${jsSafe(id)}')"><i class="fa-brands fa-whatsapp"></i> ${currentLang==='ar'?'إرسال تأكيد واتساب':'Send WhatsApp Confirmation'}</button>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('details-modal')" data-i18n="action.close">${t('action.close')}</button>
+    `;
+  }
   document.getElementById('details-modal').classList.add('open');
 }
 
@@ -7181,6 +7188,17 @@ function buildCustomerWaMessage(b) {
   const ticket = `╔═══════════════════════════╗\n     🎫  Gatz. Hub Reservation\n     Booking Confirmation\n╚═══════════════════════════╝\n\n👤 Customer: ${b.name}\n🔢 Booking ID: ${b.id}\n📅 Date: ${b.date}\n⏰ Time: ${formatTimeRange(b.start, b.end, 'en')}\n📍 Zone: ${zoneNameEn(zone)}\n👥 Guests: ${b.guests}\n💰 Deposit: ${formatMoney(b.deposit)} EGP`;
   const invite = `\n\n────────────────────\n👥 Invite friends to get their own entry QR:\n${buildInviteLink(b)}\n\nThank you for choosing Gatz. Hub 🌟`;
   return ticket + invite;
+}
+function sendBookingConfirmWhatsApp(id) {
+  const b = bookings.find(x => x.id === id);
+  if (!b) return;
+  const phone = phoneForWa(b.whatsapp || b.phone || '');
+  if (!phone || phone.length < 10) {
+    toast(currentLang === 'ar' ? 'لا يوجد رقم واتساب صالح للحجز' : 'No valid WhatsApp number for this booking', 'warning');
+    return;
+  }
+  const msg = buildCustomerWaMessage(b);
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
 // بيانات التأكيد اللي بتتحط تحت الـ QR في صورة المشاركة (بالأيقونات)
