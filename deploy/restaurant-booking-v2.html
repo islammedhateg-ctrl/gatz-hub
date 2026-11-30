@@ -6840,7 +6840,7 @@ function showGuestTicket(guest, data) {
   `;
   const qrEl = document.getElementById('invite-guest-qr');
   qrEl.innerHTML = '';
-  new QRCode(qrEl, { text: 'GST:' + guest.id, width: 180, height: 180 });
+  new QRCode(qrEl, { text: guest.id, width: 180, height: 180 });
   // رسالة واتساب دايماً إنجليزي، ونفس بيانات الكارت
   const msg = `🎫 Guest Pass — ${guest.id}\nName: ${guest.name}\nGuest ID: ${guest.id}\nLinked Booking: ${linkedId}\nDate: ${d.d || linkedBooking.date || ''}\nTime: ${timeText}\nEntry Fee: ${feeText}\n\nShow this QR at the door.`;
   document.getElementById('guest-ticket-wa-btn').href = `https://wa.me/${phoneForWa(guest.phone)}?text=${encodeURIComponent(msg)}`;
@@ -8614,9 +8614,18 @@ function handleScannedCode(code) {
     return;
   }
 
-  // ضيف مدعو (GST:...) — تسجيل دخوله
-  if (raw.startsWith('GST:')) {
-    const gid = raw.slice(4).toUpperCase();
+  // ضيف مدعو (GST-... أو GST:...) — تسجيل دخوله
+  if (/^GST/i.test(raw)) {
+    let gid = raw.trim().toUpperCase().replace(/^GST[-:]/i, '').replace(/^GST[-:]/i, '');
+    // لو كان فيه prefix اتكرر بالغلط (مثلاً GST:GST-0001) نحاول نوحد
+    gid = 'GST-' + gid.replace(/^GST[-:]*/i, '').replace(/\D/g, (m) => m);
+    // أبسط: استخرج الأرقام
+    const digits = raw.replace(/[^0-9]/g, '');
+    if (!digits) {
+      toast(currentLang === 'ar' ? 'QR ضيف غير صالح' : 'Invalid guest QR', 'error');
+      return;
+    }
+    gid = 'GST-' + digits.padStart(4, '0');
     const g = guests.find(x => x.id === gid);
     if (g) {
       const bk = bookings.find(b => b.id === g.eventId);
