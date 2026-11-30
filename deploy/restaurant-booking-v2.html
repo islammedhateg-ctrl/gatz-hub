@@ -8690,7 +8690,8 @@ function handleScannedCode(code) {
       return;
     } else {
       if (doorBeepEnabled) playBeep(330, 220);
-      toast((currentLang === 'ar' ? 'ضيف غير مسجل: ' : 'Unregistered guest: ') + gid, 'error');
+      const shown = 'GST-' + (digits || '').padStart(4, '0');
+      toast((currentLang === 'ar' ? 'ضيف غير مسجل: ' : 'Unregistered guest: ') + shown, 'error');
       return;
     }
   }
