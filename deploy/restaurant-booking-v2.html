@@ -8616,17 +8616,25 @@ function handleScannedCode(code) {
 
   // ضيف مدعو (GST-... أو GST:...) — تسجيل دخوله
   if (/^GST/i.test(raw)) {
-    let gid = raw.trim().toUpperCase().replace(/^GST[-:]/i, '').replace(/^GST[-:]/i, '');
-    // لو كان فيه prefix اتكرر بالغلط (مثلاً GST:GST-0001) نحاول نوحد
-    gid = 'GST-' + gid.replace(/^GST[-:]*/i, '').replace(/\D/g, (m) => m);
-    // أبسط: استخرج الأرقام
     const digits = raw.replace(/[^0-9]/g, '');
     if (!digits) {
       toast(currentLang === 'ar' ? 'QR ضيف غير صالح' : 'Invalid guest QR', 'error');
       return;
     }
-    gid = 'GST-' + digits.padStart(4, '0');
-    const g = guests.find(x => x.id === gid);
+    // جرّب صيغ متعددة: padded 4 أرقام، غير padded، وأيضاً الرقم كما هو
+    const candidates = [
+      'GST-' + digits.padStart(4, '0'),
+      'GST-' + String(Number(digits)),
+    ];
+    let g = null;
+    for (const c of candidates) {
+      g = guests.find(x => x.id === c);
+      if (g) break;
+    }
+    if (!g) {
+      const num = String(Number(digits));
+      g = guests.find(x => String(x.id || '').replace(/\D/g, '') === num);
+    }
     if (g) {
       const bk = bookings.find(b => b.id === g.eventId);
       // قيد تاريخ الحضور: حتى لو الحجز اتحذف، التاريخ المخزّن في الضيف يمنع التذكرة القديمة/المستقبلية
