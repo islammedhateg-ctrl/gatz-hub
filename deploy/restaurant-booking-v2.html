@@ -4355,6 +4355,15 @@ async function submitAuth() {
       await cloudLoad();
       cloudSubscribe();
       renderAll();
+      if (profile.role === 'admin') {
+        const dashBtn = document.querySelector('[data-tab="dashboard"]');
+        if (dashBtn) showTab('dashboard', dashBtn);
+        else showTab('dashboard');
+      } else if (profile.role === 'staff') {
+        const dashBtn = document.querySelector('[data-tab="dashboard"]');
+        if (dashBtn) showTab('dashboard', dashBtn);
+        else showTab('dashboard');
+      }
       toast(t('auth.welcome') + ' ' + displayName(currentUser), 'success');
     } catch (e) {
       const m = (e && e.message) || '';
@@ -4391,6 +4400,11 @@ async function submitAuth() {
   applyAuthState();
   setRole(currentUser.role);
   renderAll();
+  if (currentUser.role === 'admin' || currentUser.role === 'staff') {
+    const dashBtn = document.querySelector('[data-tab="dashboard"]');
+    if (dashBtn) showTab('dashboard', dashBtn);
+    else showTab('dashboard');
+  }
   toast(t('auth.welcome') + ' ' + displayName(currentUser), 'success');
 }
 
