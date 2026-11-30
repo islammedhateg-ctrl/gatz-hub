@@ -6716,6 +6716,12 @@ function handleInviteHash() {
   const hash = location.hash || '';
   if (!hash.startsWith('#invite=')) return false;
   try {
+    const doneKey = 'rest_invite_done_' + hash;
+    if (localStorage.getItem(doneKey)) {
+      toast(currentLang === 'ar' ? 'لقد سجّلت من قبل من هذا الجهاز لهذه الدعوة' : 'You already registered for this invite from this device', 'info');
+      history.replaceState(null, '', location.pathname + location.search);
+      return true;
+    }
     const data = resolveInviteData(parseInviteCode(hash.slice('#invite='.length)));
     const reason = inviteBlockReason(data);
     if (reason) {
@@ -6791,6 +6797,7 @@ async function submitGuestRegistration() {
   guests.unshift(guest);
   CLOUD.internalSave = true; try { saveData(); } finally { CLOUD.internalSave = false; }
   renderGuests();
+  try { localStorage.setItem('rest_invite_done_' + (location.hash || ''), JSON.stringify({ at: Date.now(), phone: phoneNorm, eventId: eventIdForGuest })); } catch(e) {}
   showGuestTicket(guest, data);
   toast(currentLang === 'ar' ? 'تم إنشاء تذكرتك!' : 'Your ticket is ready!', 'success');
 }
