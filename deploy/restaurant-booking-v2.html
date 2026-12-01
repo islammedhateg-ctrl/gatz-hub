@@ -7403,8 +7403,13 @@ async function sendTicket(id) {
     const a = document.createElement('a');
     a.href = url; a.download = filename; a.click();
   }
+  const phone = phoneForWa(b.whatsapp || b.phone || '');
+  if (!phone || phone.length < 10) {
+    toast(currentLang === 'ar' ? 'لا يوجد رقم واتساب صالح للحجز' : 'No valid WhatsApp number for this booking', 'warning');
+    return;
+  }
   const msg = buildCustomerWaMessage(b);
-  window.open('https://wa.me/' + phoneForWa(b.whatsapp) + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   toast(currentLang === 'ar'
     ? 'اتفتح واتساب — الصورة اتنزّلت، ارفقها في الرسالة'
     : 'WhatsApp opened — image downloaded, please attach it', 'info');
