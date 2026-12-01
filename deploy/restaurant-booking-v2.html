@@ -7235,9 +7235,9 @@ function buildCustomerWaMessage(b) {
 function sendBookingConfirmWhatsApp(id) {
   const b = bookings.find(x => x.id === id);
   if (!b) return;
-  const phone = phoneForWa(b.whatsapp || b.phone || '');
+  const phone = phoneForWa(b.whatsapp || '');
   if (!phone || phone.length < 10) {
-    toast(currentLang === 'ar' ? 'لا يوجد رقم واتساب صالح للحجز' : 'No valid WhatsApp number for this booking', 'warning');
+    toast(currentLang === 'ar' ? 'لا يوجد رقم واتساب في حقل WhatsApp للحجز' : 'No valid WhatsApp number in the WhatsApp field', 'warning');
     return;
   }
   const msg = buildCustomerWaMessage(b);
@@ -7415,34 +7415,20 @@ async function sendTicket(id) {
   if (!b) return;
   const url = qrImageDataUrl(b);
   const filename = 'Gatz-' + b.id + '-QR.png';
-  const text = buildCustomerShareText(b);
-  // الموبايل: لوحة المشاركة النظامية ترفق الصورة واللينك مع بعض (واتساب ضمن الخيارات)
-  if (url && navigator.share && navigator.canShare) {
-    try {
-      const file = dataUrlToFile(url, filename);
-      if (navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], text: text, title: 'Gatz. Hub — ' + b.id });
-        return;
-      }
-    } catch (e) {
-      if (e && e.name === 'AbortError') return; // المستخدم ألغى المشاركة
-    }
-  }
-  // الديسكتوب: wa.me ما يرفقش صور → افتح واتساب بالنص، ونزّل الكارت عشان يُرفق يدوياً
   if (url) {
     const a = document.createElement('a');
     a.href = url; a.download = filename; a.click();
   }
-  const phone = phoneForWa(b.whatsapp || b.phone || '');
+  const phone = phoneForWa(b.whatsapp || '');
   if (!phone || phone.length < 10) {
-    toast(currentLang === 'ar' ? 'لا يوجد رقم واتساب صالح للحجز' : 'No valid WhatsApp number for this booking', 'warning');
+    toast(currentLang === 'ar' ? 'لا يوجد رقم واتساب في حقل WhatsApp للحجز' : 'No valid WhatsApp number in the WhatsApp field', 'warning');
     return;
   }
   const msg = buildCustomerWaMessage(b);
   window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   toast(currentLang === 'ar'
-    ? 'اتفتح واتساب — الصورة اتنزّلت، ارفقها في الرسالة'
-    : 'WhatsApp opened — image downloaded, please attach it', 'info');
+    ? 'تم فتح واتساب برقم العميل'
+    : 'WhatsApp opened with the customer number', 'info');
 }
 
 // شاشة نجاح بعد تأكيد الدفع: زر مشاركة QR بالصورة دون فتح نافذة التذكرة
