@@ -4574,7 +4574,7 @@ function showTab(tabId, btn) {
     editingBookingId = null;
     document.getElementById('b-id').readOnly = false;
     document.getElementById('btn-submit').innerHTML = `<i class="fa-solid fa-check"></i> <span data-i18n="action.confirm">تأكيد الحجز</span>`;
-    if (!openingEditFor) { reservedBookingId = null; reserveBookingId(); }
+    if (!openingEditFor) { reservedBookingId = null; const idEl = document.getElementById('b-id'); if (idEl) idEl.value = ''; setBookingSubmitState(true); }
     renderZoneCards(); resetCustomerSearch(); currentStep = 1; updateStepper();
     updateDateMin();
     applyI18n();
@@ -6545,11 +6545,11 @@ async function saveBooking() {
     document.getElementById('btn-submit').innerHTML = `<i class="fa-solid fa-check"></i> <span data-i18n="action.confirm">تأكيد الحجز</span>`;
     applyI18n();
   } else {
-    // مسودة قديمة ممكن تحمل ID استخدمه بالفعل — جدّده قبل الحفظ
+    // توليد ID عند الحفظ فقط (لتجنب زيادة العداد بدون حجز)
     let newId = document.getElementById('b-id').value;
-    if (bookings.some(x => x.id === newId)) {
-      await reserveBookingId(true);
-      newId = document.getElementById('b-id').value;
+    if (!newId || bookings.some(x => x.id === newId)) {
+      const reserved = await reserveBookingId(true);
+      newId = reserved || document.getElementById('b-id').value;
       if (!newId) { toast(t('booking.offlineBlocked'), 'error'); return; }
     }
     const newBooking = { id: newId, checkedIn: 0, ...bookingData };
@@ -6578,7 +6578,8 @@ async function saveBooking() {
   renderPackageOptions(0);
   currentStep = 1;
   updateStepper();
-  reservedBookingId = null; reserveBookingId();
+  reservedBookingId = null;
+  const idEl2 = document.getElementById('b-id'); if (idEl2) idEl2.value = '';
   renderZoneCards();
   resetCustomerSearch();
   const finalId = existing ? existing.id : (bookings[0] && bookings[0].id);
@@ -8433,10 +8434,8 @@ function updateOnlineStatus() {
   const el = document.getElementById('b-id');
   if (!online) {
     reservedBookingId = null;
-    if (el) el.value = '';
+    if (el && !editingBookingId) el.value = '';
     setBookingSubmitState(false);
-  } else if (el && !el.value) {
-    reserveBookingId();
   }
 }
 window.addEventListener('online', updateOnlineStatus);
