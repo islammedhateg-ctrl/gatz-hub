@@ -7150,6 +7150,7 @@ function openBookingDetails(id) {
     if (b.cancelledAt) rows.push(['cancel.cancelledAt', new Date(b.cancelledAt).toLocaleString(currentLang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US')]);
   }
   const body = document.getElementById('details-body');
+  const waPhone = phoneForWa(b.whatsapp || b.phone || '');
   body.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:0;">
       ${rows.map(([k, v]) => `
@@ -7160,11 +7161,23 @@ function openBookingDetails(id) {
       `).join('')}
     </div>
     ${b.receipt ? `<div style="margin-top:12px;">
-      <div style="font-weight:700; font-size:.85rem; margin-bottom:8px; display:flex; align-items:center; gap:6px;" data-i18n="details.receipt"><i class="fa-solid fa-image" style="color:var(--primary);"></i> إيصال التحويل</div>
+      <div style="font-weight:700; font-size:.85rem; margin-bottom:8px; display:flex; align-items:center; gap:6px;" data-i18n="details.receipt"><i class="fa-solid fa-image" style="color:var(--primary);"></i> ${currentLang==='ar'?'إيصال التحويل':'Transfer Receipt'}</div>
       <div class="receipt-phone"><img src="${safeSrc(b.receipt)}" onclick="openLightbox('${jsSafe(b.id)}')"></div>
-      <div class="receipt-phone-label" data-i18n="details.receiptHint">اضغط على الإيصال لتكبيره</div>
+      <div class="receipt-phone-label" data-i18n="details.receiptHint">${currentLang==='ar'?'اضغط على الإيصال لتكبيره':'Tap the receipt to enlarge'}</div>
+    </div>` : ''}
+    ${waPhone ? `<div style="margin-top:14px; text-align:center;">
+      <div style="font-size:.78rem; color:var(--muted); margin-bottom:6px;">${currentLang==='ar'?'امسح لفتح واتساب مباشرة':'Scan to open WhatsApp'}</div>
+      <div id="wa-qr-${jsSafe(b.id)}" style="display:inline-flex; padding:8px; background:#fff; border-radius:8px;"></div>
+      <div style="font-size:.75rem; color:var(--muted); margin-top:4px; direction:ltr;">+${escapeHtml(waPhone)}</div>
     </div>` : ''}
   `;
+  if (waPhone) {
+    const qrEl = document.getElementById('wa-qr-' + b.id);
+    if (qrEl && typeof QRCode !== 'undefined') {
+      qrEl.innerHTML = '';
+      new QRCode(qrEl, { text: 'https://wa.me/' + waPhone, width: 140, height: 140 });
+    }
+  }
   const footer = document.querySelector('#details-modal .modal-footer');
   if (footer) {
     footer.innerHTML = `
