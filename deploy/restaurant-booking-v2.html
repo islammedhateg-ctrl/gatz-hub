@@ -2785,7 +2785,7 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
       </button>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-primary" onclick="closeModal('success-modal'); openQrModal(currentQrBookingId)" style="flex:1;" data-i18n="success.openTicket">تذكرة QR</button>
-        <button class="btn btn-outline" onclick="copySuccessWa()" style="flex:1;" data-i18n="success.copyText">نسخ الرسالة</button>
+        <button class="btn btn-outline" onclick="copySuccessWa()" style="flex:1;" data-i18n="success.copyText">نسخ اللينك</button>
       </div>
       <button class="btn btn-ghost btn-sm" onclick="closeModal('success-modal')" style="margin-top:12px;" data-i18n="action.close">إغلاق</button>
     </div>
@@ -3254,7 +3254,7 @@ const I18N = {
     'success.title': 'تم تأكيد الحجز!',
     'success.shareImage': 'مشاركة QR بالصورة على واتساب',
     'success.openTicket': 'تذكرة QR',
-    'success.copyText': 'نسخ الرسالة',
+    'success.copyText': 'نسخ اللينك',
     'door.scanFromFile': 'مسح من صورة',
     'qr.shareImage': 'مشاركة بالصورة',
     'qr.sendTicket': 'إرسال التذكرة',
@@ -3681,7 +3681,7 @@ const I18N = {
     'success.title': 'Booking confirmed!',
     'success.shareImage': 'Share QR image on WhatsApp',
     'success.openTicket': 'QR ticket',
-    'success.copyText': 'Copy message',
+    'success.copyText': 'Copy link',
     'door.scanFromFile': 'Scan from image',
     'qr.shareImage': 'Share with image',
     'qr.sendTicket': 'Send Ticket',
@@ -7289,17 +7289,10 @@ const QR_SHARE_SIZE = 180;
 const GATZ_WORD_IMG = new Image();
 GATZ_WORD_IMG.src = 'gatz-word-text.png';
 
-// رسالة واتساب واحدة تُرسل للعميل: تذكرة الحجز + رابط دعوة الأصدقاء.
-// ملاحظة: صورة QR لا تُرفق عبر wa.me (نص فقط) — الكود يظهر في التطبيق ويُذكر في الرسالة.
+// صيغة التاريخ في رسائل واتساب النصية: DD-MM-YYYY
 function displayDateDmy(value) {
   const m = String(value || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
   return m ? `${m[3]}-${m[2]}-${m[1]}` : String(value || '—');
-}
-function buildCustomerWaMessage(b) {
-  const rows = bookingTicketRows(b);
-  const lines = [buildInviteLink(b), '', 'Gatz. Hub Booking Confirmation', 'Booking ID: ' + (b.id || '—'), ''];
-  rows.forEach(([k, v]) => lines.push(k + ': ' + (k === 'Date' ? displayDateDmy(v) : v)));
-  return lines.join('\n');
 }
 function sendBookingConfirmWhatsApp(id) {
   return shareBookingCard(id);
@@ -7521,9 +7514,9 @@ function showBookingSuccess(id) {
 function copySuccessWa() {
   const b = bookings.find(x => x.id === currentQrBookingId);
   if (!b) return;
-  const text = buildCustomerWaMessage(b);
+  const text = buildCustomerShareText(b);
   navigator.clipboard?.writeText(text).then(
-    () => toast(currentLang === 'ar' ? 'تم نسخ الرسالة' : 'Message copied', 'success')
+    () => toast(currentLang === 'ar' ? 'تم نسخ اللينك' : 'Link copied', 'success')
   ).catch(() => toast(currentLang === 'ar' ? 'تعذّر النسخ' : 'Copy failed', 'error'));
 }
 
