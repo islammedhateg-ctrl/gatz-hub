@@ -1989,7 +1989,7 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
                 <div class="form-group full">
                   <label data-i18n="field.bookingId">رقم الحجز</label>
                   <div class="has-icon"><i class="fa-solid fa-hashtag field-icon"></i>
-                    <input class="input" type="text" id="b-id" readonly autocomplete="off" style="background:var(--surface-2); font-weight:800;">
+                    <input class="input" type="text" id="b-id" placeholder="BK-..." autocomplete="off" style="font-weight:800;" oninput="onBookingIdSearchInput(this)">
                   </div>
                   <div id="booking-id-hint" data-i18n="booking.offlineBlocked" style="display:none; color:var(--danger); font-size:.78rem; margin-top:4px;">الاتصال غير متاح — مش هينفع تأكيد الحجز دلوقتي</div>
                 </div>
@@ -6428,6 +6428,35 @@ function setBookingSubmitState(ok) {
 
 // الرقم بيجيلنا من عدّاد مركزي في Supabase — متسلسل ومفيش تكرار حتى مع جهازين.
 // لو السحابة مش متاحة تماماً (وضع محلي بس) نستخدم تسلسل محلي.
+function normalizeBookingIdInput(v) {
+  let s = String(v || '').trim().toUpperCase();
+  if (!s) return '';
+  if (s.startsWith('BK-')) return s;
+  if (/^\d+$/.test(s)) return 'BK-' + s;
+  return s;
+}
+function onBookingIdSearchInput(el) {
+  const raw = el.value;
+  const normalized = normalizeBookingIdInput(raw);
+  if (!normalized || normalized.length < 3) {
+    if (editingBookingId && !raw.trim()) {
+      editingBookingId = null;
+      document.getElementById('b-id').readOnly = false;
+      document.getElementById('btn-submit').innerHTML = `<i class="fa-solid fa-check"></i> <span data-i18n="action.confirm">تأكيد الحجز</span>`;
+      applyI18n();
+      document.getElementById('b-id').value = '';
+      setBookingSubmitState(true);
+    }
+    return;
+  }
+  if (editingBookingId && normalized === editingBookingId.toUpperCase()) return;
+  const found = bookings.find(b => b.id.toUpperCase() === normalized);
+  if (found) {
+    el.value = normalized;
+    editBooking(found.id);
+    toast(currentLang === 'ar' ? 'تم تحميل بيانات الحجز للتعديل' : 'Booking loaded for editing', 'success');
+  }
+}
 async function reserveBookingId(force = false) {
   const el = document.getElementById('b-id');
   if (editingBookingId && !force) { setBookingSubmitState(true); return el ? el.value : null; }
