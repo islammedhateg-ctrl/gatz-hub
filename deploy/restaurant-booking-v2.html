@@ -1414,6 +1414,13 @@ tbody tr.selected { background: var(--primary-soft); }
     border-radius: 20px !important; max-height: calc(100vh - 32px) !important;
     box-shadow: var(--shadow-lg) !important;
   }
+  /* نماذج الدعوة/تذكرة الضيف في منتصف الشاشة على الموبايل */
+  #guest-register-modal, #guest-ticket-modal { align-items: center !important; padding: 16px !important; }
+  #guest-register-modal .modal, #guest-ticket-modal .modal {
+    width: 100% !important; max-width: 460px !important; margin: auto !important;
+    border-radius: 20px !important; max-height: calc(100vh - 32px) !important;
+    box-shadow: var(--shadow-lg) !important;
+  }
 
   /* التقويم */
   /* تقسيم التقويم لكرتين على الموبايل */
@@ -7227,10 +7234,13 @@ GATZ_WORD_IMG.src = 'gatz-word-text.png';
 // رسالة واتساب واحدة تُرسل للعميل: تذكرة الحجز + رابط دعوة الأصدقاء.
 // ملاحظة: صورة QR لا تُرفق عبر wa.me (نص فقط) — الكود يظهر في التطبيق ويُذكر في الرسالة.
 function buildCustomerWaMessage(b) {
-  const zone = zones.find(z => z.id === b.zoneId) || { name: b.zoneId, nameEn: b.zoneId };
-  const ticket = `╔═══════════════════════════╗\n     🎫  Gatz. Hub Reservation\n     Booking Confirmation\n╚═══════════════════════════╝\n\n👤 Customer: ${b.name}\n🔢 Booking ID: ${b.id}\n📅 Date: ${b.date}\n⏰ Time: ${formatTimeRange(b.start, b.end, 'en')}\n📍 Zone: ${zoneNameEn(zone)}\n👥 Guests: ${b.guests}\n💰 Deposit: ${formatMoney(b.deposit)} EGP`;
-  const invite = `\n\n────────────────────\n👥 Invite friends to get their own entry QR:\n${buildInviteLink(b)}\n\nThank you for choosing Gatz. Hub 🌟`;
-  return ticket + invite;
+  const rows = bookingTicketRows(b);
+  const lines = ['Gatz. Hub — Booking Confirmation', 'Booking ID: ' + (b.id || '—'), ''];
+  rows.forEach(([k, v]) => lines.push(k + ': ' + v));
+  lines.push('');
+  lines.push('Invite friends to get their own entry QR:');
+  lines.push(buildInviteLink(b));
+  return lines.join('\n');
 }
 function sendBookingConfirmWhatsApp(id) {
   const b = bookings.find(x => x.id === id);
