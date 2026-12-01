@@ -6641,36 +6641,94 @@ function nextGuestId() {
   return 'GST-' + String(seq).padStart(4, '0');
 }
 
-/* === روابط الدعوة: كود مضغوط (Base64URL) بدل JSON طويل === */
-function b64urlEncode(str) {
-  const bytes = new TextEncoder().encode(str);
+/* === روابط الدعوة: كود ثنائي مضغوط (Base64URL) أقصر من النص === */
+function inviteBytesToB64(bytes) {
   let bin = '';
   bytes.forEach(b => bin += String.fromCharCode(b));
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-function b64urlDecode(s) {
+function inviteB64ToBytes(s) {
   s = String(s).replace(/-/g, '+').replace(/_/g, '/');
   while (s.length % 4) s += '=';
   const bin = atob(s);
-  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
+  return Uint8Array.from(bin, c => c.charCodeAt(0));
 }
 function makeInviteCode(b) {
-  // بيانات الحجز مضمّنة في الرابط — الضيف يفتح الفورم من غير تسجيل دخول أو بيانات محلية
-  const parts = [
-    String(b.id || ''), String(b.name || ''), String(b.type || ''),
-    String(b.date || ''), String(b.start || ''), String(b.end || ''),
-    String(b.zoneId || ''), b.cancelled ? '1' : '0',
-    String(b.packageIndex == null ? '' : b.packageIndex), String(b.feePerPerson == null ? '' : b.feePerPerson)
-  ];
-  return b64urlEncode(parts.join('~'));
+  // حزم ثنائي للأرقام/التواريخ بدل نصوص طويلة — نفس البيانات بصيغة أقصر
+  const enc = new TextEncoder();
+  const idStr = String(b.id || '');
+  const idNum = idStr.match(/^BK-(\d{1,65535})$/i);
+  const name = enc.encode(String(b.name || '').slice(0, 255));
+  const type = enc.encode(String(b.type || '').slice(0, 255));
+  const zone = enc.encode(String(b.zoneId || '').slice(0, 255));
+  const pkg = Number(b.packageIndex);
+  const fee = Number(b.feePerPerson);
+  const hasPkg = Number.isInteger(pkg) && pkg >= 0 && pkg < 255;
+  const hasFee = Number.isFinite(fee) && fee > 0;
+  let flags = 0;
+  if (b.cancelled) flags |= 1;
+  if (hasPkg) flags |= 2;
+  if (hasFee) flags |= 4;
+  if (!idNum) flags |= 8;
+  const d = String(b.date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const timeBytes = v => {
+    const m = String(v || '').match(/^(\d{1,2}):(\d{2})$/);
+    return m ? [Number(m[1]), Number(m[2])] : [0, 0];
+  };
+  const [sh, sm] = timeBytes(b.start);
+  const [eh, em] = timeBytes(b.end);
+  const out = [2, flags];
+  if (idNum) {
+    const n = Number(idNum[1]);
+    out.push((n >> 8) & 255, n & 255);
+  } else {
+    const rawId = enc.encode(idStr.slice(0, 255));
+    out.push(rawId.length, ...rawId);
+  }
+  out.push(name.length, ...name);
+  out.push(type.length, ...type);
+  out.push(d ? Number(d[1]) - 2000 : 0, d ? Number(d[2]) : 0, d ? Number(d[3]) : 0);
+  out.push(sh, sm, eh, em);
+  out.push(zone.length, ...zone);
+  out.push(hasPkg ? pkg : 255);
+  const feeInt = Math.round(fee) || 0;
+  out.push((feeInt >> 8) & 255, feeInt & 255);
+  return inviteBytesToB64(new Uint8Array(out));
 }
 function parseInviteCode(code) {
-  // توافق مع الصيغة القديمة: JSON مُشفَّر بـ encodeURIComponent
+  // توافق مع الصيغ القديمة: JSON مُشفَّر أو نص Base64 مفصول بـ ~
   if (code.indexOf('%7B') === 0 || code.charAt(0) === '{') {
     return JSON.parse(decodeURIComponent(code));
   }
-  const p = b64urlDecode(code).split('~');
+  const bytes = inviteB64ToBytes(code);
+  if (bytes[0] === 2) {
+    const dec = new TextDecoder();
+    const flags = bytes[1];
+    let i = 2;
+    let id;
+    if (flags & 8) {
+      const len = bytes[i++];
+      id = dec.decode(bytes.slice(i, i + len)); i += len;
+    } else {
+      id = 'BK-' + ((bytes[i++] << 8) | bytes[i++]);
+    }
+    const nLen = bytes[i++]; const name = dec.decode(bytes.slice(i, i + nLen)); i += nLen;
+    const tLen = bytes[i++]; const type = dec.decode(bytes.slice(i, i + tLen)); i += tLen;
+    const year = bytes[i++] + 2000; const month = bytes[i++]; const day = bytes[i++];
+    const date = (year > 2000 && month && day)
+      ? `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}` : '';
+    const sh = bytes[i++], sm = bytes[i++], eh = bytes[i++], em = bytes[i++];
+    const hhmm = (h, m) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    const zLen = bytes[i++]; const zone = dec.decode(bytes.slice(i, i + zLen)); i += zLen;
+    const pkg = bytes[i++]; const fee = (bytes[i++] << 8) | bytes[i++];
+    return {
+      e: id, n: name, t: type, d: date, s: hhmm(sh, sm), en: hhmm(eh, em), z: zone,
+      c: !!(flags & 1), snapshot: true,
+      pi: (flags & 2) ? pkg : undefined,
+      fee: (flags & 4) ? fee : undefined
+    };
+  }
+  const p = new TextDecoder().decode(bytes).split('~');
   return {
     e: p[0], n: p[1], t: p[2], d: p[3], s: p[4], en: p[5], z: p[6],
     c: p[7] === '1', snapshot: p.length > 7,
@@ -6736,8 +6794,8 @@ function openInviteModal() {
       ${escapeHtml(b.type)} · ${escapeHtml(b.date)} (${escapeHtml(formatTimeRange(b.start, b.end))}) · ${escapeHtml(zoneName(zone))}
     </div>
   `;
-  // رسالة واتساب دائماً بالإنجليزية في كلا اللغتين
-  const waMsg = `🎉 You're invited to ${b.name}!\n📅 ${b.date} · ${formatTimeRange(b.start, b.end, 'en')}\n📍 ${zoneNameEn(zone)}\n\nTap the link to register and get your entry QR:\n${link}`;
+  // رسالة واتساب بالإنجليزية، بدون أيقونات، والرابط في أول الرسالة
+  const waMsg = `${link}\n\nYou are invited to ${b.name}\nDate: ${displayDateDmy(b.date)} · Time: ${formatTimeRange(b.start, b.end, 'en')}\nZone: ${zoneNameEn(zone)}\n\nOpen the link to register and get your entry QR.`;
   document.getElementById('invite-wa-btn').href = `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
   document.getElementById('invite-modal').classList.add('open');
   closeModal('qr-modal');
@@ -6907,8 +6965,8 @@ function showGuestTicket(guest, data) {
   const qrEl = document.getElementById('invite-guest-qr');
   qrEl.innerHTML = '';
   new QRCode(qrEl, { text: guest.id, width: 180, height: 180 });
-  // رسالة واتساب دايماً إنجليزي، بنفس تنسيق الكارت
-  const msg = `Gatz. Hub — Guest Pass\nGuest ID: ${guest.id}\n\nName: ${guest.name}\nLinked Booking: ${linkedId}\nDate: ${d.d || linkedBooking.date || ''}\nTime: ${timeText}\nEntry Fee: ${feeText}\n\nShow this QR code at the door.`;
+  // رسالة واتساب إنجليزي، بدون أيقونات، ولينك التطبيق في أول الرسالة
+  const msg = `${inviteBaseUrl()}\n\nGatz. Hub Guest Pass\nGuest ID: ${guest.id}\n\nName: ${guest.name}\nLinked Booking: ${linkedId}\nDate: ${displayDateDmy(d.d || linkedBooking.date || '')}\nTime: ${timeText}\nEntry Fee: ${feeText}\n\nShow this QR code at the door.`;
   document.getElementById('guest-ticket-wa-btn').href = `https://wa.me/${phoneForWa(guest.phone)}?text=${encodeURIComponent(msg)}`;
   closeModal('guest-register-modal');
   document.getElementById('guest-ticket-modal').classList.add('open');
@@ -7233,13 +7291,14 @@ GATZ_WORD_IMG.src = 'gatz-word-text.png';
 
 // رسالة واتساب واحدة تُرسل للعميل: تذكرة الحجز + رابط دعوة الأصدقاء.
 // ملاحظة: صورة QR لا تُرفق عبر wa.me (نص فقط) — الكود يظهر في التطبيق ويُذكر في الرسالة.
+function displayDateDmy(value) {
+  const m = String(value || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : String(value || '—');
+}
 function buildCustomerWaMessage(b) {
   const rows = bookingTicketRows(b);
-  const lines = ['Gatz. Hub — Booking Confirmation', 'Booking ID: ' + (b.id || '—'), ''];
-  rows.forEach(([k, v]) => lines.push(k + ': ' + v));
-  lines.push('');
-  lines.push('Invite friends to get their own entry QR:');
-  lines.push(buildInviteLink(b));
+  const lines = [buildInviteLink(b), '', 'Gatz. Hub Booking Confirmation', 'Booking ID: ' + (b.id || '—'), ''];
+  rows.forEach(([k, v]) => lines.push(k + ': ' + (k === 'Date' ? displayDateDmy(v) : v)));
   return lines.join('\n');
 }
 function sendBookingConfirmWhatsApp(id) {
