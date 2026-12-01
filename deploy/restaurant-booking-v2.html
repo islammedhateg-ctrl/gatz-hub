@@ -6907,8 +6907,8 @@ function showGuestTicket(guest, data) {
   const qrEl = document.getElementById('invite-guest-qr');
   qrEl.innerHTML = '';
   new QRCode(qrEl, { text: guest.id, width: 180, height: 180 });
-  // رسالة واتساب دايماً إنجليزي، ونفس بيانات الكارت
-  const msg = `🎫 Guest Pass — ${guest.id}\nName: ${guest.name}\nGuest ID: ${guest.id}\nLinked Booking: ${linkedId}\nDate: ${d.d || linkedBooking.date || ''}\nTime: ${timeText}\nEntry Fee: ${feeText}\n\nShow this QR at the door.`;
+  // رسالة واتساب دايماً إنجليزي، بنفس تنسيق الكارت
+  const msg = `Gatz. Hub — Guest Pass\nGuest ID: ${guest.id}\n\nName: ${guest.name}\nLinked Booking: ${linkedId}\nDate: ${d.d || linkedBooking.date || ''}\nTime: ${timeText}\nEntry Fee: ${feeText}\n\nShow this QR code at the door.`;
   document.getElementById('guest-ticket-wa-btn').href = `https://wa.me/${phoneForWa(guest.phone)}?text=${encodeURIComponent(msg)}`;
   closeModal('guest-register-modal');
   document.getElementById('guest-ticket-modal').classList.add('open');
