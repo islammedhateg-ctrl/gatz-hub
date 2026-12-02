@@ -7357,18 +7357,26 @@ async function shareBookingCard(id) {
     : 'Card downloaded and WhatsApp opened — attach the image in the chat', 'info');
 }
 // صفوف تأكيد الحجز — إنجليزي دايماً، ونفس لغة/ترتيب تذكرة الضيف
+// صيغة الكارت بس: التاريخ DD-MM-YYYY والوقت 12 ساعة بدون AM/PM
+function cardTimeShort(value) {
+  const m = String(value || '').match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return '—';
+  const h24 = Number(m[1]);
+  const h12 = h24 % 12 || 12;
+  return String(h12).padStart(2, '0') + ':' + m[2];
+}
 function bookingTicketRows(b) {
   const zone = zones.find(z => z.id === b.zoneId) || { name: b.zoneId, nameEn: b.zoneId };
   const pi = Number(b.packageIndex);
   const storedFee = Number(b.feePerPerson);
   // التذكرة تعرض سعر الحجز وقت إنشائه — ما تستخدمش سعر الباقة الحالي
   const perPerson = Number.isFinite(storedFee) && storedFee > 0 ? storedFee : null;
-  const time = ((b.start || '') + ' – ' + (b.end || '')).trim() || '—';
+  const time = (b.start || b.end) ? cardTimeShort(b.start) + ' - ' + cardTimeShort(b.end) : '—';
   return [
     ['Name', b.name || '—'],
     ['Booking ID', b.id || '—'],
     ['Occasion', guestTicketTypeEn(b.type)],
-    ['Date', b.date || '—'],
+    ['Date', displayDateDmy(b.date)],
     ['Time', time],
     ['Zone', zoneNameEn(zone) || '—'],
     ['Guests', String(Number(b.guests) || 0)],
@@ -7464,7 +7472,7 @@ function makeQrDataUrl(text, size, opts) {
     ctx.strokeStyle = '#dbe4e8'; ctx.stroke();
     ctx.drawImage(qrCanvas, qrX, qrY, s, s);
     ctx.fillStyle = '#64748b'; ctx.font = '700 11px Arial, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('Show this code at the door', W / 2, qrY + s + 24);
+    ctx.fillText('Thank you for choosing Gatz.', W / 2, qrY + s + 24);
 
     return out.toDataURL('image/png');
   } catch (e) {
