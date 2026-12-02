@@ -1554,9 +1554,18 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted-2); }
+/* شاشة فتح بملء الشاشة — تظهر فوراً قبل أي JavaScript */
+#splash {
+  position: fixed; inset: 0; z-index: 99999;
+  background: #0C0C0C url('gatz-brand.png') center center / cover no-repeat;
+  pointer-events: none;
+  transition: opacity .45s ease;
+}
+#splash.hide { opacity: 0; }
 </style>
 </head>
 <body>
+<div id="splash"></div>
 
 <div class="app-shell">
   <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleMobileSidebar()"></div>
@@ -9657,6 +9666,23 @@ document.addEventListener('keydown', function (e) {
 const previewMode = new URLSearchParams(location.search).get('preview');
 if (previewMode === 'date') toggleDatePicker();
 if (previewMode === 'time') toggleTimePicker();
+// إخفاء شاشة الفتح بعد أول رسم كامل
+(function(){
+  function hideSplash(){
+    const s=document.getElementById('splash');
+    if(!s) return;
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        s.classList.add('hide');
+        setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 500);
+      });
+    });
+  }
+  if(document.readyState === 'complete') hideSplash();
+  else window.addEventListener('load', hideSplash);
+  // أمان: لو حصل أي تأخير، نخفيها بعد 2.5 ثانية مهما حصل
+  setTimeout(hideSplash, 2500);
+})();
 </script>
 
 </body>
