@@ -9696,22 +9696,21 @@ if (previewMode === 'time') toggleTimePicker();
       .catch(function () {});
   }, 1200);
 })();
-// إخفاء شاشة الفتح بعد أول رسم كامل
+// إخفاء شاشة الفتح بعد 3 ثوان من اكتمال التحميل
 (function(){
+  let done = false;
   function hideSplash(){
+    if (done) return; done = true;
     const s=document.getElementById('splash');
     if(!s) return;
-    requestAnimationFrame(function(){
-      requestAnimationFrame(function(){
-        s.classList.add('hide');
-        setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 500);
-      });
-    });
+    s.classList.add('hide');
+    setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 450);
   }
-  if(document.readyState === 'complete') hideSplash();
-  else window.addEventListener('load', hideSplash);
-  // أمان: لو حصل أي تأخير، نخفيها بعد 2.5 ثانية مهما حصل
-  setTimeout(hideSplash, 2500);
+  function startTimer(){ setTimeout(hideSplash, 3000); }
+  if(document.readyState === 'complete') startTimer();
+  else window.addEventListener('load', startTimer);
+  // أمان: لو حصل تأخير في حدث load، نبدأ العد بعد 3 ثوان من فتح الصفحة
+  setTimeout(startTimer, 3000);
 })();
 </script>
 
