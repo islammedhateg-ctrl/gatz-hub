@@ -7321,7 +7321,7 @@ function qrTicketLines(b) {
 }
 // نص مشاركة الصورة: اللينك لوحده يظهر تحت الكارت — بيانات الحجز جوه الصورة
 function buildCustomerShareText(b) {
-  return 'Invite friends to get their own entry QR:\n' + buildInviteLink(b);
+  return buildInviteLink(b);
 }
 // مشاركة كارت الحجز (الصورة + رابط الدعوة بعدها) عبر قائمة مشاركة النظام / واتساب
 async function shareBookingCard(id) {
