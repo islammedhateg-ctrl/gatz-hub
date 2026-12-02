@@ -1564,7 +1564,13 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
 #splash.hide { opacity: 0; }
 /* الكمبيوتر: نفس اللوجو بغطي الشاشة كاملة من غير حدود بيضا */
 @media (min-width: 768px) {
-  #splash { background-size: cover; background-position: center center; }
+  #splash {
+    background-color: #0C0C0C;
+    background-image: url('gatz-brand.png');
+    background-size: contain;
+    background-position: center center;
+    background-repeat: no-repeat;
+  }
 }
 </style>
 </head>
