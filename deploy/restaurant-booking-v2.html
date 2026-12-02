@@ -4753,7 +4753,13 @@ window.onload = () => {
   applyAuthUI();
   // Register service worker (PWA) - only on http/https (not file://)
   if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
-    navigator.serviceWorker.register('./sw.js').then(reg => {
+    // حذف الـ SW القديم عشان المتصفح ما يفضلش يخدم الكاش القديم
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      regs.forEach(function (r) {
+        if (r.active && /\/sw\.js(\?|$)/.test(r.active.scriptURL)) r.unregister().catch(function () {});
+      });
+    }).catch(function () {});
+    navigator.serviceWorker.register('./sw-v2.js').then(reg => {
       // عند وجود نسخة جديدة من SW، فعّلها تلقائياً
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
@@ -8219,7 +8225,7 @@ async function subscribeWebPush() {
   if (!('PushManager' in window)) throw new Error('PushManager unsupported');
   let reg = await navigator.serviceWorker.getRegistration();
   if (!reg) {
-    try { reg = await navigator.serviceWorker.register('./sw.js'); }
+    try { reg = await navigator.serviceWorker.register('./sw-v2.js'); }
     catch (e) { throw new Error('SW register: ' + (e.message || e)); }
   }
   let sub;
