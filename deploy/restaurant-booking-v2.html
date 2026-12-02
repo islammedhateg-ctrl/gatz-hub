@@ -1562,6 +1562,10 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
   transition: opacity .45s ease;
 }
 #splash.hide { opacity: 0; }
+/* الكمبيوتر: نفس اللوجو بغطي الشاشة كاملة من غير حدود بيضا */
+@media (min-width: 768px) {
+  #splash { background-size: cover; background-position: center center; }
+}
 </style>
 </head>
 <body>
