@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="app-build" content="perf-1">
+<meta name="app-build" content="v2">
 <script>
 if (location.protocol === 'http:' && !['127.0.0.1','localhost'].includes(location.hostname)) {
   location.replace('https://' + location.host + location.pathname + location.search + location.hash);
@@ -9666,6 +9666,30 @@ document.addEventListener('keydown', function (e) {
 const previewMode = new URLSearchParams(location.search).get('preview');
 if (previewMode === 'date') toggleDatePicker();
 if (previewMode === 'time') toggleTimePicker();
+// كشف النسخة الجديدة تلقائياً — يتجاوز مهلة الـ Service Worker ويجبر التحديث
+(function(){
+  var meta = document.querySelector('meta[name="app-build"]');
+  var current = meta ? meta.getAttribute('content') : '';
+  if (!current) return;
+  try {
+    localStorage.setItem('rest_app_build', current);
+  } catch (e) {}
+  setTimeout(function () {
+    fetch(location.pathname + '?__v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (html) {
+        if (!html) return;
+        var m = html.match(/<meta\s+name=["']app-build["']\s+content=["']([^"']+)["']/i);
+        if (!m || !m[1] || m[1] === current) return;
+        var seen = '';
+        try { seen = localStorage.getItem('rest_seen_build') || ''; } catch (e) {}
+        if (seen === m[1]) return;
+        try { localStorage.setItem('rest_seen_build', m[1]); } catch (e) {}
+        location.reload(true);
+      })
+      .catch(function () {});
+  }, 1200);
+})();
 // إخفاء شاشة الفتح بعد أول رسم كامل
 (function(){
   function hideSplash(){
