@@ -1564,9 +1564,11 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
 #splash.hide { opacity: 0; }
 /* الكمبيوتر: نفس اللوجو بغطي الشاشة كاملة من غير حدود بيضا */
 @media (min-width: 768px) {
-  /* خلفية cover بنفس تدرّج الصورة عشان الجنبين ما يبانوش بلون مختلف */
-  #splash { background: #0C0C0C url('gatz-brand.png') center center / cover no-repeat; }
-  /* الصورة الكاملة فوق في النص */
+  /* تدرّج بنفس درجة الصورة — الجنبين يبقوا داكنين من غير حروف مكبّرة */
+  #splash {
+    background: radial-gradient(ellipse at center, #1C1C1E 0%, #0C0C0C 70%);
+  }
+  /* الصورة الكاملة في النص */
   #splash::before {
     content: '';
     position: absolute; inset: 0;
