@@ -6795,7 +6795,7 @@ function openInviteModal() {
     </div>
   `;
   // رسالة واتساب بالإنجليزية، بدون أيقونات، والرابط في أول الرسالة
-  const waMsg = `${link}\n\nYou are invited to ${b.name}\nDate: ${displayDateDmy(b.date)} · Time: ${formatTimeRange(b.start, b.end, 'en')}\nZone: ${zoneNameEn(zone)}\n\nOpen the link to register and get your entry QR.`;
+  const waMsg = `${link}\n\nYou are invited to ${b.name}\nDate: ${displayDateDmy(b.date)} · Time: ${formatTimeRange(b.start, b.end, 'en')}\nZone: ${zoneNameEn(zone)}`;
   document.getElementById('invite-wa-btn').href = `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
   document.getElementById('invite-modal').classList.add('open');
   closeModal('qr-modal');
