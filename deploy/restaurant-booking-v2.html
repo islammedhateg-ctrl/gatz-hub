@@ -7321,7 +7321,7 @@ function qrTicketLines(b) {
 }
 // نص مشاركة الصورة: اللينك لوحده يظهر تحت الكارت — بيانات الحجز جوه الصورة
 function buildCustomerShareText(b) {
-  return '';
+  return 'Invite friends to get their own entry QR:\n' + buildInviteLink(b);
 }
 // مشاركة كارت الحجز (الصورة + رابط الدعوة بعدها) عبر قائمة مشاركة النظام / واتساب
 async function shareBookingCard(id) {
@@ -7336,13 +7336,9 @@ async function shareBookingCard(id) {
   const text = buildCustomerShareText(b);
   try {
     const file = dataUrlToFile(url, filename);
-    if (navigator.share) {
-      const shareData = { files: [file] };
-      if (text) shareData.text = text;
-      if (!navigator.canShare || navigator.canShare(shareData)) {
-        await navigator.share(shareData);
-        return;
-      }
+    if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+      await navigator.share({ files: [file], text });
+      return;
     }
   } catch (e) {
     if (e && e.name === 'AbortError') return; // المستخدم ألغى المشاركة
@@ -7355,11 +7351,10 @@ async function shareBookingCard(id) {
     toast(currentLang === 'ar' ? 'تم تنزيل الكارت — لا يوجد رقم واتساب في حقل WhatsApp' : 'Card downloaded — no valid WhatsApp number in the WhatsApp field', 'warning');
     return;
   }
-  const fallbackText = text || buildInviteLink(b);
-  window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(fallbackText), '_blank', 'noopener');
+  window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
   toast(currentLang === 'ar'
-    ? 'تم تنزيل الكارت وفتح واتساب'
-    : 'Card downloaded and WhatsApp opened', 'info');
+    ? 'تم تنزيل الكارت وفتح واتساب — أرفق الصورة في المحادثة'
+    : 'Card downloaded and WhatsApp opened — attach the image in the chat', 'info');
 }
 // صفوف تأكيد الحجز — إنجليزي دايماً، ونفس لغة/ترتيب تذكرة الضيف
 // صيغة الكارت بس: التاريخ DD-MM-YYYY والوقت 12 ساعة بدون AM/PM
@@ -7416,9 +7411,8 @@ function makeQrDataUrl(text, size, opts) {
     const SS = 2;              // تصدير بدقة مضاعفة حقيقية — من غير بكسلة في واتساب
     const W = 360, barH = 104, bodyPad = 16, cardPad = 14, rowH = 24;
     const rows = bookingTicketRows(b);
-    const inviteLink = buildInviteLink(b);
     const cardW = W - bodyPad * 2;
-    const cardH = cardPad + rows.length * rowH + (s + 60) + 36 + cardPad;
+    const cardH = cardPad + rows.length * rowH + (s + 60) + cardPad;
     const H = barH + bodyPad + cardH + bodyPad;
     const out = document.createElement('canvas');
     out.width = W * SS; out.height = H * SS;
@@ -7479,10 +7473,6 @@ function makeQrDataUrl(text, size, opts) {
     ctx.drawImage(qrCanvas, qrX, qrY, s, s);
     ctx.fillStyle = '#64748b'; ctx.font = '700 11px Arial, sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('Thank you for choosing Gatz.', W / 2, qrY + s + 24);
-    ctx.fillStyle = '#075e54'; ctx.font = '700 8.5px Arial, sans-serif';
-    ctx.fillText('Invite link:', W / 2, qrY + s + 42);
-    ctx.fillStyle = '#0f1f24'; ctx.font = '600 7.5px Arial, sans-serif';
-    ctx.fillText(inviteLink.length > 56 ? inviteLink.slice(0, 56) + '…' : inviteLink, W / 2, qrY + s + 56);
 
     return out.toDataURL('image/png');
   } catch (e) {
