@@ -7878,7 +7878,7 @@ function renderCalendar() {
         <span class="cal-day-num">${d}</span>
         ${isToday
           ? `<span style="font-size:.55rem; background:var(--primary); color:#fff; padding:1px 6px; border-radius:999px; font-weight:700;">${rtl?'اليوم':'today'}</span>`
-          : `<span class="cal-day-dow" title="${dayNamesFull[dow]}">${rtl ? dayNamesFull[dow] : dayNamesFull[dow]}</span>`
+          : `<span class="cal-day-dow" title="${dayNamesFull[dow]}">${rtl ? dayNamesFull[dow] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow]}</span>`
         }
       </div>
       ${statsHtml}
