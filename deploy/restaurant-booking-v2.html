@@ -334,17 +334,14 @@ img { max-width: 100%; display: block; }
 .cal-day:hover { transform: translateY(-3px); box-shadow: var(--shadow); z-index: 3; }
 .cal-day .cal-ring {
   width: 38px; height: 38px; border-radius: 50%;
-  border: 3px solid var(--brand); background: #fff;
+  border: 0; background: var(--brand);
   display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
   margin-bottom: 5px;
 }
-.cal-ring b { font-size: 1rem; font-weight: 800; color: var(--brand); line-height: 1; }
-.cal-day-heat-low .cal-ring { border-color: var(--success); }
-.cal-day-heat-low .cal-ring b { color: var(--success); }
-.cal-day-heat-mid .cal-ring { border-color: var(--warning); }
-.cal-day-heat-mid .cal-ring b { color: var(--warning); }
-.cal-day-heat-high .cal-ring { border-color: var(--danger); }
-.cal-day-heat-high .cal-ring b { color: var(--danger); }
+.cal-ring b { font-size: 1rem; font-weight: 800; color: #fff; line-height: 1; }
+.cal-day-heat-low .cal-ring { background: var(--success); }
+.cal-day-heat-mid .cal-ring { background: var(--warning); }
+.cal-day-heat-high .cal-ring { background: var(--danger); }
 .cal-day .ctype { display: none !important; }
 .cal-day .csep { width: 100%; height: 1px; background: var(--border); margin: 5px 0 3px; }
 .cal-day .cstats { width: 100%; max-width: 100%; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
