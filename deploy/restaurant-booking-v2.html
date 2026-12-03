@@ -352,7 +352,7 @@ img { max-width: 100%; display: block; }
 .cal-day .cstat span { min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: start; }
 .cal-day .cstat b { font-size: .62rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; text-align: end; }
 .cal-day.selected { outline: 2px dashed var(--brand); outline-offset: 2px; }
-.cal-day.today { box-shadow: 0 0 0 2px var(--brand-soft), 0 6px 18px rgba(155,27,62,.16); }
+.cal-day.today { box-shadow: none; }
 .cal-day.past { opacity: .45; }
 /* العناصر القديمة مخفية — موجودة في tooltip والكارت الجانبي */
 .cal-day-stats, .cal-day-bar, .cal-day-pct, .cal-day-top, .cal-day-num, .cal-day-dow, .cal-side, .cal-body, .ctitle, .czone { display: none !important; }
@@ -7781,6 +7781,8 @@ async function deleteBooking(id) {
 function renderCalendar() {
   const grid = document.getElementById('calendar-grid');
   if (!grid) return;
+  // اليوم الحالي هو المختار دايماً أول ما يفتح التقويم
+  if (!selectedCalendarDate) selectedCalendarDate = todayStr();
   // direction-aware chevrons
   const rtl = currentLang === 'ar';
   const prevIcon = rtl ? 'fa-chevron-right' : 'fa-chevron-left';
@@ -7890,7 +7892,6 @@ function renderCalendar() {
     </div>`;
   }
   grid.innerHTML = html;
-  if (!selectedCalendarDate) selectedCalendarDate = todayIso;
   renderCalendarDayInfo(selectedCalendarDate);
 }
 
