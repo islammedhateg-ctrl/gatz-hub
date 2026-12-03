@@ -324,21 +324,23 @@ img { max-width: 100%; display: block; }
    ============================================================ */
 .cal-day {
   min-height: 94px; aspect-ratio: auto;
-  border: 1px solid var(--border); border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
   padding: 8px; cursor: pointer;
   display: flex; flex-direction: column; gap: 5px;
   transition: transform var(--transition), box-shadow var(--transition), border var(--transition);
-  position: relative; overflow: hidden;
+  position: relative; overflow: visible; z-index: 1;
 }
-.cal-day:hover { transform: translateY(-3px); box-shadow: var(--shadow); z-index: 2; }
-.cal-day.selected { border: 2px solid var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
-.cal-day.today .cal-day-num { background: var(--primary); color: #fff; padding: 1px 7px; border-radius: 999px; }
+.cal-day:hover { transform: translateY(-3px); box-shadow: var(--shadow); z-index: 3; }
+/* هالة متوهجة حسب الازدحام — حدود + توهج بدل بلوكات الخلفية */
+.cal-day-heat-low { background: var(--surface); border-color: var(--success); box-shadow: 0 0 0 3px var(--success-soft), 0 4px 14px rgba(18,128,92,.15); }
+.cal-day-heat-mid { background: var(--surface); border-color: var(--warning); box-shadow: 0 0 0 3px var(--warning-soft), 0 4px 14px rgba(180,105,14,.15); }
+.cal-day-heat-high { background: var(--surface); border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft), 0 4px 14px rgba(192,57,43,.15); }
+.cal-day.selected { border: 2px dashed var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); z-index: 2; }
+.cal-day.today { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 0 0 3px var(--primary-soft), 0 6px 18px rgba(155,27,62,.22); }
+.cal-day.today .cal-day-num, .cal-day.today .cal-day-dow, .cal-day.today .cal-stat span { color: #fff; }
+.cal-day.today .cal-day-num { background: transparent; padding: 0; }
 .cal-day.past { opacity: .45; }
 .cal-day.weekend { border-style: dashed; }
-.cal-day-heat-none { background: var(--surface); }
-.cal-day-heat-low { background: var(--success-soft); }
-.cal-day-heat-mid { background: var(--warning-soft); }
-.cal-day-heat-high { background: var(--danger-soft); }
 .cal-day-top { display: flex; align-items: center; justify-content: space-between; }
 .cal-day-num { font-weight: 800; font-size: 1.05rem; color: var(--text); line-height: 1; }
 .cal-day-dow { font-size: .58rem; color: var(--muted); font-weight: 700; letter-spacing: 0; white-space: nowrap; }
