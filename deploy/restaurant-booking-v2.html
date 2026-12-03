@@ -904,18 +904,23 @@ select.input option:checked { background: var(--primary-soft); color: var(--prim
 .pick-item.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .pick-item:disabled { opacity: .35; cursor: not-allowed; }
 .cal-week, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; }
-.cal-week span { font-size: .66rem; color: var(--muted); font-weight: 700; padding: 5px 0; }
+.cal-week span { font-size: .7rem; color: var(--muted); font-weight: 800; padding: 5px 0; }
 .cal-day {
-  aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
-  border: 0; border-radius: 50%; background: transparent; color: var(--text);
-  font-family: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; position: relative;
+  aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  border: 2px solid transparent; border-radius: 12px; background: var(--surface-2); color: var(--text);
+  font-family: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; position: relative;
   font-variant-numeric: tabular-nums;
 }
-.cal-day:hover:not(:disabled) { background: var(--surface-2); }
-.cal-day.weekend { color: var(--primary); }
-.cal-day.adjacent { color: var(--muted); opacity: .55; }
-.cal-day.today { box-shadow: inset 0 0 0 1px var(--primary-soft-2); }
-.cal-day.selected { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(155,27,62,.25); }
+.cal-day small { font-size: .5rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.cal-day:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-sm); z-index: 2; }
+.cal-day.weekend { border-color: var(--border); }
+.cal-day.adjacent { color: var(--muted); opacity: .45; }
+.cal-day.today { background: var(--brand); color: #fff; border-color: var(--brand); }
+.cal-day.today small { color: #fff; opacity: .9; }
+.cal-day.selected { border: 2px dashed var(--danger); background: #fff; box-shadow: 0 0 0 3px var(--danger-soft); }
+.cal-day.heat-low { background: var(--success-soft); border-color: #b7e3cf; }
+.cal-day.heat-mid { background: var(--warning-soft); border-color: #f3d9a8; }
+.cal-day.heat-high { background: var(--danger-soft); border-color: #f3c4bd; }
 .cal-day:disabled { opacity: .25; cursor: not-allowed; }
 .cal-foot, .time-foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
 .cal-foot .cal-drop { padding: 6px 0; font-size: .78rem; font-variant-numeric: tabular-nums; }
@@ -5930,21 +5935,29 @@ function renderBookingCalendar() {
   monthEl.textContent = (currentLang === 'ar' ? dateMonthsAR : dateMonthsEN)[calM - 1];
   yearEl.textContent = calY;
   const weekNames = currentLang === 'ar'
-    ? ['إث','ثلا','أرب','خمي','جمع','سبت','أحد']
-    : ['Mo','Tu','We','Th','Fr','Sa','Su'];
+    ? ['الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد']
+    : ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   weekEl.innerHTML = weekNames.map(d => `<span>${d}</span>`).join('');
   const first = new Date(calY, calM - 1, 1);
-  const offset = (first.getDay() + 6) % 7; // الصورة تبدأ يوم الاثنين
+  const offset = (first.getDay() + 6) % 7; // التقويم يبدأ بالإثنين
   const start = new Date(calY, calM - 1, 1 - offset);
   const today = todayStr();
+  // خريطة ازدحام الأيام من الحجوزات
+  const dayGuests = {};
+  bookings.forEach(b => { if (!b.cancelled && b.date) dayGuests[b.date] = (dayGuests[b.date] || 0) + (Number(b.guests) || 0); });
+  const maxGuests = Math.max(1, ...Object.values(dayGuests));
   let html = '';
   for (let i = 0; i < 42; i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
     const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const adjacent = d.getMonth() !== calM - 1 || d.getFullYear() !== calY;
     const dow = d.getDay();
-    const cls = ['cal-day', adjacent ? 'adjacent' : '', dow >= 4 ? 'weekend' : '', iso === selectedIso ? 'selected' : '', iso === today ? 'today' : ''].join(' ');
-    html += `<button type="button" class="${cls}" ${iso < today ? 'disabled' : ''} onclick="pickCalendarDate('${iso}')" aria-label="${formatDateLabel(iso)}">${d.getDate()}</button>`;
+    const g = dayGuests[iso] || 0;
+    const ratio = g / maxGuests;
+    const heat = g === 0 ? '' : (ratio >= .66 ? 'heat-high' : (ratio >= .33 ? 'heat-mid' : 'heat-low'));
+    const cls = ['cal-day', adjacent ? 'adjacent' : '', dow >= 4 ? 'weekend' : '', iso === selectedIso ? 'selected' : '', iso === today ? 'today' : '', heat].join(' ');
+    const label = g > 0 ? `<small>${g} ${currentLang === 'ar' ? 'ضيف' : 'guests'}</small>` : '';
+    html += `<button type="button" class="${cls}" ${iso < today ? 'disabled' : ''} onclick="pickCalendarDate('${iso}')" aria-label="${formatDateLabel(iso)}">${d.getDate()}${label}</button>`;
   }
   grid.innerHTML = html;
 }
