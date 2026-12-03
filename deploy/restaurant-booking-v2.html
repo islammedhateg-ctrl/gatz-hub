@@ -350,7 +350,7 @@ img { max-width: 100%; display: block; }
 .cal-day .cal-body { flex: 1; min-width: 0; padding: 11px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; }
 .cal-body .ctitle { font-size: .82rem; font-weight: 800; line-height: 1.35; word-break: break-word; color: var(--text); }
 .cal-body .ctype { align-self: flex-start; font-size: .62rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); }
-.cal-body .czone { display: flex; align-items: center; gap: 4px; font-size: .68rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-body .czone { display: block; font-size: .68rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; min-width: 0; }
 .cal-day.selected { outline: 2px dashed var(--brand); outline-offset: 2px; }
 .cal-day.today { box-shadow: 0 0 0 2px var(--brand-soft), 0 6px 18px rgba(155,27,62,.16); }
 .cal-day.past { opacity: .45; }
@@ -7874,14 +7874,17 @@ function renderCalendar() {
       ? (firstBooking.name || (rtl ? 'حجز' : 'Booking'))
       : (isToday ? (rtl ? 'اليوم' : 'Today') : (rtl ? 'لا حجوزات' : 'No bookings'));
     const monthName = (currentLang === 'ar' ? dateMonthsAR : dateMonthsEN)[m];
-    const monthShort = rtl ? monthName.slice(0, 3) : monthName.slice(0, 3);
+    const nextDate = new Date(y, m, d + 1);
+    const nextLabel = rtl
+      ? `${nextDate.getDate()} ${(currentLang === 'ar' ? dateMonthsAR : dateMonthsEN)[nextDate.getMonth()]}`
+      : `${nextDate.getDate()} ${(currentLang === 'ar' ? dateMonthsAR : dateMonthsEN)[nextDate.getMonth()].slice(0, 3)}`;
     const tooltip = count
       ? `${d}/${m+1} — ${count} ${rtl?'حجز':'bookings'} · ${guests} ${rtl?'ضيف':'guests'} · ${occPct}%`
       : `${d}/${m+1}`;
     html += `<div class="${classes.join(' ')}" onclick="selectCalendarDay('${dateStr}')" title="${escapeHtml(tooltip)}">
       <div class="cal-side">
-        <div><div class="cmon">${escapeHtml(monthShort)}</div><div class="cday">${d}</div><div class="cline"></div></div>
-        <div class="crange">${d} – ${d+1}<br>${y}</div>
+        <div><div class="cmon">${escapeHtml(monthName)}</div><div class="cday">${d}</div><div class="cline"></div></div>
+        <div class="crange">${d} – ${escapeHtml(nextLabel)}<br>${y}</div>
       </div>
       <div class="cal-body">
         <div class="ctitle">${escapeHtml(titleText)}</div>
