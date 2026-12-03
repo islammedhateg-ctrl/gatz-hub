@@ -348,8 +348,9 @@ img { max-width: 100%; display: block; }
 .cal-day-heat-high .cal-side { background: var(--danger-soft); }
 .cal-day-heat-high .cal-side .cmon, .cal-day-heat-high .cal-side .cday { color: var(--danger); }
 .cal-day .cal-body { flex: 1; min-width: 0; padding: 11px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; }
-.cal-body .ctitle { font-size: .82rem; font-weight: 800; line-height: 1.35; word-break: break-word; color: var(--text); }
-.cal-body .ctype { align-self: flex-start; font-size: .62rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); }
+.cal-body .ctop { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cal-body .ctitle { font-size: .92rem; font-weight: 800; line-height: 1.35; color: var(--text); }
+.cal-body .ctype { font-size: .62rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); white-space: nowrap; }
 .cal-body .czone { display: block; font-size: .68rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; min-width: 0; }
 .cal-day.selected { outline: 2px dashed var(--brand); outline-offset: 2px; }
 .cal-day.today { box-shadow: 0 0 0 2px var(--brand-soft), 0 6px 18px rgba(155,27,62,.16); }
@@ -7870,8 +7871,8 @@ function renderCalendar() {
     const zoneOf = firstBooking ? (zones.find(z => z.id === firstBooking.zoneId)) : null;
     const zoneText = zoneOf ? zoneName(zoneOf) : (rtl ? '—' : '—');
     const typeText = firstBooking ? (firstBooking.type || (rtl ? 'حجز' : 'Booking')) : (rtl ? 'متاح' : 'Available');
-    const titleText = firstBooking
-      ? (firstBooking.name || (rtl ? 'حجز' : 'Booking'))
+    const countText = count > 0
+      ? `${count} ${count === 1 ? (rtl ? 'حجز' : 'booking') : (rtl ? 'حجوزات' : 'bookings')}`
       : (isToday ? (rtl ? 'اليوم' : 'Today') : (rtl ? 'لا حجوزات' : 'No bookings'));
     const monthName = (currentLang === 'ar' ? dateMonthsAR : dateMonthsEN)[m];
     const nextDate = new Date(y, m, d + 1);
@@ -7887,8 +7888,7 @@ function renderCalendar() {
         <div class="crange">${d} – ${escapeHtml(nextLabel)}<br>${y}</div>
       </div>
       <div class="cal-body">
-        <div class="ctitle">${escapeHtml(titleText)}</div>
-        <span class="ctype">${escapeHtml(typeText)}</span>
+        <div class="ctop"><span class="ctitle">${escapeHtml(countText)}</span><span class="ctype">${escapeHtml(typeText)}</span></div>
         <span class="czone">📍 ${escapeHtml(zoneText)}</span>
       </div>
     </div>`;
