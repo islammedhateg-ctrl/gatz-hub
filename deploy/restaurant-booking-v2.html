@@ -352,7 +352,6 @@ img { max-width: 100%; display: block; }
 .cal-day .cstat span { min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: start; }
 .cal-day .cstat b { font-size: .62rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; text-align: end; }
 .cal-day.selected { outline: 2px dashed var(--brand); outline-offset: 2px; }
-.cal-day.today { box-shadow: none; }
 .cal-day.past { opacity: .45; }
 /* العناصر القديمة مخفية — موجودة في tooltip والكارت الجانبي */
 .cal-day-stats, .cal-day-bar, .cal-day-pct, .cal-day-top, .cal-day-num, .cal-day-dow, .cal-side, .cal-body, .ctitle, .czone { display: none !important; }
@@ -922,8 +921,7 @@ select.input option:checked { background: var(--primary-soft); color: var(--prim
 .cal-day:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-sm); z-index: 2; }
 .cal-day.weekend { border-color: var(--border); }
 .cal-day.adjacent { color: var(--muted); opacity: .45; }
-.cal-day.today { background: var(--brand); color: #fff; border-color: var(--brand); }
-.cal-day.today small { color: #fff; opacity: .9; }
+.cal-day.today { background: var(--surface); color: var(--text); border-color: var(--border); }
 .cal-day.selected { background: #fff; }
 .cal-day.heat-low { background: var(--success-soft); border-color: #b7e3cf; }
 .cal-day.heat-mid { background: var(--warning-soft); border-color: #f3d9a8; }
