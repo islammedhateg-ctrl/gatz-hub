@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="app-build" content="v2">
+<meta name="app-build" content="v3">
 <script>
 if (location.protocol === 'http:' && !['127.0.0.1','localhost'].includes(location.hostname)) {
   location.replace('https://' + location.host + location.pathname + location.search + location.hash);
@@ -348,9 +348,9 @@ img { max-width: 100%; display: block; }
 .cal-day-heat-high .cal-side { background: var(--danger-soft); }
 .cal-day-heat-high .cal-side .cmon, .cal-day-heat-high .cal-side .cday { color: var(--danger); }
 .cal-day .cal-body { flex: 1; min-width: 0; padding: 11px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; }
-.cal-body .ctop { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.cal-body .ctitle { font-size: .92rem; font-weight: 800; line-height: 1.35; color: var(--text); }
-.cal-body .ctype { font-size: .62rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); white-space: nowrap; }
+.cal-body .ctop { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; width: 100%; overflow: hidden; }
+.cal-body .ctitle { font-size: .88rem; font-weight: 800; line-height: 1.35; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.cal-body .ctype { font-size: .6rem; font-weight: 800; padding: 3px 7px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); white-space: nowrap; flex: 0 0 auto; }
 .cal-body .czone { display: block; font-size: .68rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; min-width: 0; }
 .cal-day.selected { outline: 2px dashed var(--brand); outline-offset: 2px; }
 .cal-day.today { box-shadow: 0 0 0 2px var(--brand-soft), 0 6px 18px rgba(155,27,62,.16); }
