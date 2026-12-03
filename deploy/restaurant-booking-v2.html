@@ -911,22 +911,7 @@ select.input option:checked { background: var(--primary-soft); color: var(--prim
 .pick-item:disabled { opacity: .35; cursor: not-allowed; }
 .cal-week, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; }
 .cal-week span { font-size: .7rem; color: var(--muted); font-weight: 800; padding: 5px 0; }
-.cal-day {
-  aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-  border: 2px solid transparent; border-radius: 12px; background: var(--surface-2); color: var(--text);
-  font-family: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; position: relative;
-  font-variant-numeric: tabular-nums;
-}
-.cal-day small { font-size: .5rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
-.cal-day:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-sm); z-index: 2; }
-.cal-day.weekend { border-color: var(--border); }
-.cal-day.adjacent { color: var(--muted); opacity: .45; }
-.cal-day.today { background: var(--surface); color: var(--text); border-color: var(--border); }
-.cal-day.selected { background: #fff; }
-.cal-day.heat-low { background: var(--success-soft); border-color: #b7e3cf; }
-.cal-day.heat-mid { background: var(--warning-soft); border-color: #f3d9a8; }
-.cal-day.heat-high { background: var(--danger-soft); border-color: #f3c4bd; }
-.cal-day:disabled { opacity: .25; cursor: not-allowed; }
+/* قواعد .cal-day القديمة أُزيلت — التصميم الموحّد في أعلى الملف */
 .cal-foot, .time-foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
 .cal-foot .cal-drop { padding: 6px 0; font-size: .78rem; font-variant-numeric: tabular-nums; }
 .mini-btn {
@@ -964,7 +949,6 @@ select.input option:checked { background: var(--primary-soft); color: var(--prim
 @media (max-width: 480px) {
   .picker-panel { min-width: 0; padding: 12px; }
   .slot-btn { font-size: .68rem; padding: 8px 1px; }
-  .cal-day { font-size: .75rem; }
 }
 .input::placeholder { color: var(--muted-2); }
 .helper { font-size: .75rem; color: var(--muted); }
@@ -1448,17 +1432,12 @@ tbody tr.selected { background: var(--primary-soft); }
   .cal-half-switch span { font-weight: 800; font-size: .85rem; min-width: 52px; text-align: center; }
   #calendar-grid { gap: 5px !important; }
   .cal-day {
-    min-height: 92px !important; padding: 8px 2px !important; border-radius: 10px !important;
-    justify-content: space-between !important;
+    min-height: 84px !important; padding: 6px 3px !important; border-radius: 9px !important;
   }
-  .cal-day-top { display: none !important; }
-  .cal-day-num { top: -8px !important; inset-inline-start: -6px !important; min-width: 22px !important; height: 22px !important; font-size: .7rem !important; }
-  .cal-day-dow { top: -8px !important; inset-inline-end: -6px !important; height: 22px !important; padding: 0 4px !important; font-size: .46rem !important; max-width: 52px !important; }
-  .cal-day-stats { align-items: center !important; gap: 2px !important; }
-  .cal-day-bar { margin-top: auto !important; }
-  .cal-day.today .cal-day-num { padding: 1px 4px !important; font-size: .72rem !important; }
-  .cal-day-top span[style*="font-size:.55rem"] { font-size: .42rem !important; padding: 1px 3px !important; }
-  .cal-day-stats, .cal-day-pct { display: none !important; }
+  .cal-day .cal-ring { width: 30px !important; height: 30px !important; }
+  .cal-ring b { font-size: .85rem !important; }
+  .cal-day .cstat { font-size: .46rem !important; }
+  .cal-day .cstat b { font-size: .56rem !important; }
 
   /* منع تقصّ صفوف الحجوزات في «نظرة اليوم» */
   #today-overview > div:last-child > div { flex-wrap: wrap !important; white-space: normal !important; }
