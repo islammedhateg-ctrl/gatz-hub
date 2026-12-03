@@ -322,42 +322,42 @@ img { max-width: 100%; display: block; }
 /* ============================================================
    CALENDAR DAY CARDS — professional
    ============================================================ */
-/* كروت التقويم بنمط الأحداث: شريط جانبي ملوّن + محتوى */
+/* كروت التقويم — مربعة: حلقة رقم + شارة نوع + عدّاد بعد فاصل */
 .cal-day {
-  min-height: 108px; aspect-ratio: auto;
+  aspect-ratio: 1 / 1; min-height: 0;
   background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-  padding: 0; cursor: pointer;
-  display: flex; flex-direction: row; align-items: stretch;
+  padding: 12px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   transition: transform var(--transition), box-shadow var(--transition), border var(--transition);
-  position: relative; overflow: hidden; z-index: 1; text-align: start;
+  position: relative; z-index: 1; text-align: center;
 }
 .cal-day:hover { transform: translateY(-3px); box-shadow: var(--shadow); z-index: 3; }
-.cal-day .cal-side {
-  width: 68px; flex: 0 0 68px; padding: 10px 8px;
-  display: flex; flex-direction: column; justify-content: space-between;
-  background: var(--surface-2);
+.cal-day .cal-ring {
+  width: 54px; height: 54px; border-radius: 50%;
+  border: 5px solid var(--brand); background: var(--surface);
+  display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  margin-bottom: 9px;
 }
-.cal-side .cmon { font-size: .62rem; font-weight: 800; letter-spacing: .04em; }
-.cal-side .cday { font-size: 1.9rem; font-weight: 800; line-height: 1; }
-.cal-side .cline { width: 24px; height: 2px; border-radius: 2px; margin: 6px 0; background: currentColor; }
-.cal-side .crange { font-size: .55rem; color: var(--text-2); line-height: 1.4; }
-.cal-day-heat-low .cal-side { background: var(--success-soft); }
-.cal-day-heat-low .cal-side .cmon, .cal-day-heat-low .cal-side .cday { color: var(--success); }
-.cal-day-heat-mid .cal-side { background: var(--warning-soft); }
-.cal-day-heat-mid .cal-side .cmon, .cal-day-heat-mid .cal-side .cday { color: var(--warning); }
-.cal-day-heat-high .cal-side { background: var(--danger-soft); }
-.cal-day-heat-high .cal-side .cmon, .cal-day-heat-high .cal-side .cday { color: var(--danger); }
-.cal-day .cal-body { flex: 1; min-width: 0; padding: 11px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; }
-.cal-body .ctop { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.cal-body .ctitle { font-size: .92rem; font-weight: 800; line-height: 1.35; color: var(--text); }
-.cal-body .ctype { font-size: .62rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); white-space: nowrap; }
-.cal-body .czone { display: block; font-size: .68rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; min-width: 0; }
+.cal-ring b { font-size: 1.6rem; font-weight: 800; color: var(--brand); line-height: 1; }
+.cal-day-heat-low .cal-ring { border-color: var(--success); }
+.cal-day-heat-low .cal-ring b { color: var(--success); }
+.cal-day-heat-mid .cal-ring { border-color: var(--warning); }
+.cal-day-heat-mid .cal-ring b { color: var(--warning); }
+.cal-day-heat-high .cal-ring { border-color: var(--danger); }
+.cal-day-heat-high .cal-ring b { color: var(--danger); }
+.cal-day .ctype {
+  font-size: .58rem; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+  background: var(--brand-soft); color: var(--brand); white-space: nowrap;
+}
+.cal-day .csep { width: 100%; height: 1px; background: var(--border); margin: 9px 0 7px; }
+.cal-day .cstats { width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.cal-day .cstat { display: flex; justify-content: space-between; align-items: center; font-size: .62rem; color: var(--muted); }
+.cal-day .cstat b { font-size: .82rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
 .cal-day.selected { outline: 2px dashed var(--brand); outline-offset: 2px; }
 .cal-day.today { box-shadow: 0 0 0 2px var(--brand-soft), 0 6px 18px rgba(155,27,62,.16); }
 .cal-day.past { opacity: .45; }
-.cal-day.weekend .cal-side { border-inline-end: 1px dashed var(--border-2); }
-/* الإحصائيات مخفية بصرياً — متاحة في tooltip */
-.cal-day-stats, .cal-day-bar, .cal-day-pct, .cal-day-top, .cal-day-num, .cal-day-dow { display: none !important; }
+/* العناصر القديمة مخفية — موجودة في tooltip والكارت الجانبي */
+.cal-day-stats, .cal-day-bar, .cal-day-pct, .cal-day-top, .cal-day-num, .cal-day-dow, .cal-side, .cal-body, .ctitle, .czone { display: none !important; }
 
 /* Charts (CIBC-style) */
 /* Pie chart (payment methods) */
@@ -7883,13 +7883,12 @@ function renderCalendar() {
       ? `${d}/${m+1} — ${count} ${rtl?'حجز':'bookings'} · ${guests} ${rtl?'ضيف':'guests'} · ${occPct}%`
       : `${d}/${m+1}`;
     html += `<div class="${classes.join(' ')}" onclick="selectCalendarDay('${dateStr}')" title="${escapeHtml(tooltip)}">
-      <div class="cal-side">
-        <div><div class="cmon">${escapeHtml(monthName)}</div><div class="cday">${d}</div><div class="cline"></div></div>
-        <div class="crange">${d} – ${escapeHtml(nextLabel)}<br>${y}</div>
-      </div>
-      <div class="cal-body">
-        <div class="ctop"><span class="ctitle">${escapeHtml(countText)}</span><span class="ctype">${escapeHtml(typeText)}</span></div>
-        <span class="czone">📍 ${escapeHtml(zoneText)}</span>
+      <div class="cal-ring"><b>${d}</b></div>
+      <span class="ctype">${escapeHtml(typeText)}</span>
+      <div class="csep"></div>
+      <div class="cstats">
+        <div class="cstat"><span>${rtl ? 'الحجوزات' : 'Bookings'}</span><b>${count}</b></div>
+        <div class="cstat"><span>${rtl ? 'الضيوف' : 'Guests'}</span><b>${guests}</b></div>
       </div>
     </div>`;
   }
