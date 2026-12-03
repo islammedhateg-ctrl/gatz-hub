@@ -322,51 +322,41 @@ img { max-width: 100%; display: block; }
 /* ============================================================
    CALENDAR DAY CARDS — professional
    ============================================================ */
+/* كروت التقويم بنمط الأحداث: شريط جانبي ملوّن + محتوى */
 .cal-day {
-  min-height: 94px; aspect-ratio: auto;
+  min-height: 108px; aspect-ratio: auto;
   background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-  padding: 8px; cursor: pointer;
-  display: flex; flex-direction: column; gap: 5px;
+  padding: 0; cursor: pointer;
+  display: flex; flex-direction: row; align-items: stretch;
   transition: transform var(--transition), box-shadow var(--transition), border var(--transition);
-  position: relative; overflow: visible; z-index: 1;
+  position: relative; overflow: hidden; z-index: 1; text-align: start;
 }
 .cal-day:hover { transform: translateY(-3px); box-shadow: var(--shadow); z-index: 3; }
-/* هالة متوهجة حسب الازدحام — حدود + توهج بدل بلوكات الخلفية */
-.cal-day-heat-low { background: var(--surface); border-color: var(--success); box-shadow: 0 0 0 3px var(--success-soft), 0 4px 14px rgba(18,128,92,.15); }
-.cal-day-heat-mid { background: var(--surface); border-color: var(--warning); box-shadow: 0 0 0 3px var(--warning-soft), 0 4px 14px rgba(180,105,14,.15); }
-.cal-day-heat-high { background: var(--surface); border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft), 0 4px 14px rgba(192,57,43,.15); }
-.cal-day.selected { border: 2px dashed var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); z-index: 2; }
-.cal-day.today { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 0 0 3px var(--primary-soft), 0 6px 18px rgba(155,27,62,.22); }
-.cal-day.today .cal-stat span { color: #fff; }
+.cal-day .cal-side {
+  width: 68px; flex: 0 0 68px; padding: 10px 8px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--surface-2);
+}
+.cal-side .cmon { font-size: .62rem; font-weight: 800; letter-spacing: .04em; }
+.cal-side .cday { font-size: 1.9rem; font-weight: 800; line-height: 1; }
+.cal-side .cline { width: 24px; height: 2px; border-radius: 2px; margin: 6px 0; background: currentColor; }
+.cal-side .crange { font-size: .55rem; color: var(--text-2); line-height: 1.4; }
+.cal-day-heat-low .cal-side { background: var(--success-soft); }
+.cal-day-heat-low .cal-side .cmon, .cal-day-heat-low .cal-side .cday { color: var(--success); }
+.cal-day-heat-mid .cal-side { background: var(--warning-soft); }
+.cal-day-heat-mid .cal-side .cmon, .cal-day-heat-mid .cal-side .cday { color: var(--warning); }
+.cal-day-heat-high .cal-side { background: var(--danger-soft); }
+.cal-day-heat-high .cal-side .cmon, .cal-day-heat-high .cal-side .cday { color: var(--danger); }
+.cal-day .cal-body { flex: 1; min-width: 0; padding: 11px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; }
+.cal-body .ctitle { font-size: .82rem; font-weight: 800; line-height: 1.35; word-break: break-word; color: var(--text); }
+.cal-body .ctype { align-self: flex-start; font-size: .62rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); }
+.cal-body .czone { display: flex; align-items: center; gap: 4px; font-size: .68rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-day.selected { outline: 2px dashed var(--brand); outline-offset: 2px; }
+.cal-day.today { box-shadow: 0 0 0 2px var(--brand-soft), 0 6px 18px rgba(155,27,62,.16); }
 .cal-day.past { opacity: .45; }
-.cal-day.weekend { border-style: dashed; }
-.cal-day-top { display: flex; align-items: flex-start; justify-content: space-between; }
-/* شارتان منفصلتان أعلى الكارت: رقم اليوم واسم اليوم */
-.cal-day-num {
-  position: absolute; top: -9px; inset-inline-start: -9px;
-  min-width: 26px; height: 26px; padding: 0 6px; border-radius: 9px;
-  background: var(--brand); color: #fff;
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: .8rem; line-height: 1;
-  box-shadow: 0 3px 10px rgba(155,27,62,.3); z-index: 4;
-}
-.cal-day-dow {
-  position: absolute; top: -9px; inset-inline-end: -9px;
-  height: 26px; padding: 0 6px; border-radius: 9px;
-  background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-  display: flex; align-items: center; justify-content: center;
-  font-size: .52rem; font-weight: 800; letter-spacing: 0; white-space: nowrap;
-  max-width: 62px; overflow: hidden; text-overflow: ellipsis; z-index: 4;
-}
-.cal-day.today .cal-day-dow { background: #fff; border-color: var(--brand); color: var(--brand); }
-.cal-day.past .cal-day-num { background: var(--muted-2); box-shadow: none; }
-.cal-day-stats { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; }
-.cal-stat { display: flex; align-items: center; gap: 5px; font-size: .72rem; color: var(--text-2); }
-.cal-stat i { width: 13px; text-align: center; color: var(--primary); font-size: .72rem; }
-.cal-stat b { font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
-.cal-day-bar { height: 4px; background: var(--surface-3); border-radius: 999px; overflow: hidden; margin-top: auto; }
-.cal-day-bar > span { display: block; height: 100%; border-radius: 999px; }
-.cal-day-pct { font-size: .62rem; color: var(--muted); font-weight: 700; text-align: end; }
+.cal-day.weekend .cal-side { border-inline-end: 1px dashed var(--border-2); }
+/* الإحصائيات مخفية بصرياً — متاحة في tooltip */
+.cal-day-stats, .cal-day-bar, .cal-day-pct, .cal-day-top, .cal-day-num, .cal-day-dow { display: none !important; }
 
 /* Charts (CIBC-style) */
 /* Pie chart (payment methods) */
@@ -7876,28 +7866,28 @@ function renderCalendar() {
     if (isToday) classes.push('today');
     if (isPast) classes.push('past');
     if (isWeekend) classes.push('weekend');
-    const barColor = { low:'var(--success)', mid:'var(--warning)', high:'var(--danger)' }[heat] || 'var(--surface-3)';
-    const statsHtml = count ? `
-      <div class="cal-day-stats">
-        <div class="cal-stat"><i class="fa-solid fa-calendar-check"></i><b>${count}</b> <span>${rtl?'حجوزات':'bookings'}</span></div>
-        <div class="cal-stat"><i class="fa-solid fa-users"></i><b>${guests}</b> <span>${rtl?'أفراد':'guests'}</span></div>
-      </div>
-      <div class="cal-day-bar"><span style="width:${occPct}%; background:${barColor};"></span></div>
-      <div class="cal-day-pct">${occPct}% ${rtl?'إشغال':'full'}</div>
-    ` : '';
+    const firstBooking = dayBookings[0];
+    const zoneOf = firstBooking ? (zones.find(z => z.id === firstBooking.zoneId)) : null;
+    const zoneText = zoneOf ? zoneName(zoneOf) : (rtl ? '—' : '—');
+    const typeText = firstBooking ? (firstBooking.type || (rtl ? 'حجز' : 'Booking')) : (rtl ? 'متاح' : 'Available');
+    const titleText = firstBooking
+      ? (firstBooking.name || (rtl ? 'حجز' : 'Booking'))
+      : (isToday ? (rtl ? 'اليوم' : 'Today') : (rtl ? 'لا حجوزات' : 'No bookings'));
+    const monthName = (currentLang === 'ar' ? dateMonthsAR : dateMonthsEN)[m];
+    const monthShort = rtl ? monthName.slice(0, 3) : monthName.slice(0, 3);
     const tooltip = count
       ? `${d}/${m+1} — ${count} ${rtl?'حجز':'bookings'} · ${guests} ${rtl?'ضيف':'guests'} · ${occPct}%`
       : `${d}/${m+1}`;
-    html += `<div class="${classes.join(' ')}" onclick="selectCalendarDay('${dateStr}')"
-      title="${tooltip}">
-      <div class="cal-day-top">
-        <span class="cal-day-num">${d}</span>
-        ${isToday
-          ? `<span style="font-size:.55rem; background:var(--primary); color:#fff; padding:1px 6px; border-radius:999px; font-weight:700;">${rtl?'اليوم':'today'}</span>`
-          : `<span class="cal-day-dow" title="${dayNamesFull[dow]}">${rtl ? dayNamesFull[dow] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow]}</span>`
-        }
+    html += `<div class="${classes.join(' ')}" onclick="selectCalendarDay('${dateStr}')" title="${escapeHtml(tooltip)}">
+      <div class="cal-side">
+        <div><div class="cmon">${escapeHtml(monthShort)}</div><div class="cday">${d}</div><div class="cline"></div></div>
+        <div class="crange">${d} – ${d+1}<br>${y}</div>
       </div>
-      ${statsHtml}
+      <div class="cal-body">
+        <div class="ctitle">${escapeHtml(titleText)}</div>
+        <span class="ctype">${escapeHtml(typeText)}</span>
+        <span class="czone">📍 ${escapeHtml(zoneText)}</span>
+      </div>
     </div>`;
   }
   grid.innerHTML = html;
