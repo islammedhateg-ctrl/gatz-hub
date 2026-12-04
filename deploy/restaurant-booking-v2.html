@@ -3906,6 +3906,7 @@ function setLang(lang) {
   if (dd && dd.style.display === 'block' && typeof positionNotifDropdown === 'function') positionNotifDropdown();
   const activeNav = document.querySelector('.nav-item.active');
   const activeTab = activeNav ? activeNav.getAttribute('data-tab') : 'dashboard';
+  if (activeTab === 'calendar') { renderCalendar(); renderCalendarDayInfo(selectedCalendarDate || todayStr()); }
   if (activeTab === 'bookings') renderBookings();
   if (activeTab === 'finance') renderFinance();
   if (activeTab === 'zones') renderZones();
