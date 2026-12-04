@@ -6818,7 +6818,7 @@ function openInviteModal() {
   eventInfo.innerHTML = `
     <div style="font-weight:800; font-size:1rem;">🎉 ${escapeHtml(b.name)}</div>
     <div style="font-size:.82rem; color:var(--muted); margin-top:3px;">
-      ${escapeHtml(b.type)} · ${escapeHtml(b.date)} (${escapeHtml(formatTimeRange(b.start, b.end))}) · ${escapeHtml(zoneName(zone))}
+      ${escapeHtml(eventTypeLabel(b.type))} · ${escapeHtml(b.date)} (${escapeHtml(formatTimeRange(b.start, b.end))}) · ${escapeHtml(zoneName(zone))}
     </div>
   `;
   // رسالة واتساب بالإنجليزية، بدون أيقونات، والرابط في أول الرسالة
@@ -8979,7 +8979,7 @@ function lookupBookingForDoor() {
   document.getElementById('door-b-name').textContent = b.name;
   document.getElementById('door-b-zone').textContent = zoneName(zone);
   document.getElementById('door-b-id').textContent = b.id;
-  document.getElementById('door-b-type').textContent = b.type;
+  document.getElementById('door-b-type').textContent = eventTypeLabel(b.type);
   document.getElementById('door-b-time').innerHTML = `${escapeHtml(b.date)} <span dir="ltr">(${escapeHtml(formatTimeRange(b.start, b.end))})</span>`;
   document.getElementById('door-checked-in').textContent = b.checkedIn;
   document.getElementById('door-expected').textContent = b.guests;
