@@ -7087,7 +7087,7 @@ function renderGuests() {
     const labels = [...new Set(guests.map(guestEventLabel).filter(Boolean))].sort();
     const allLabel = t('guests.allEvents');
     ef.innerHTML = `<option value="">${escapeHtml(allLabel)}</option>`
-      + labels.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+      + labels.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(t('type.' + l) || l)}</option>`).join('');
     ef.value = labels.includes(cur) ? cur : '';
   }
   const list = filteredGuests();
@@ -7126,7 +7126,7 @@ function renderGuests() {
       <td class="cell-customer">${escapeHtml(g.name)}</td>
       <td dir="ltr" style="text-align:start;">${escapeHtml(g.phone)}</td>
       <td>${escapeHtml(g.birthdate || '—')}</td>
-      <td>${escapeHtml(guestEventLabel(g))}</td>
+      <td>${escapeHtml(t('type.' + guestEventLabel(g)) || guestEventLabel(g))}</td>
       <td>${g.checkedIn ? `<span class="badge badge-success">${t('guests.entered')}</span>` : `<span class="badge badge-pending">${t('guests.notEntered')}</span>`}</td>
       <td>
         <button class="btn btn-ghost btn-sm" onclick="showGuestTicketById('${jsSafe(g.id)}')" title="Ticket"><i class="fa-solid fa-ticket"></i></button>
