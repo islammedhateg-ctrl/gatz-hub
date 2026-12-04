@@ -7052,6 +7052,20 @@ function validatePhones(fields) {
    GUESTS TABLE
    ============================================================ */
 // اسم المناسبة من الحجز الحالي — مصدر واحد للجدول والفلتر والرسم البياني
+// ترجمة نوع المناسبة من القيمة المخزّنة (عربي) إلى لغة الواجهة
+const EVENT_TYPE_KEYS = {
+  'عيد ميلاد':'birthday', 'Birthday':'birthday',
+  'أوتنج':'outing', 'Outing':'outing',
+  'اجتماع':'meeting', 'Meeting':'meeting',
+  'حفل تخرج':'graduation', 'Graduation':'graduation',
+  'فطور جماعي':'breakfast', 'Group Breakfast':'breakfast',
+  'أخرى':'other', 'Other':'other'
+};
+function eventTypeLabel(value) {
+  if (!value) return value;
+  const key = EVENT_TYPE_KEYS[value] || value;
+  return t('type.' + key) || value;
+}
 function guestEventLabel(g) {
   const bk = bookings.find(b => b.id === g.eventId);
   return bk ? (bk.type || bk.name || g.eventId) : (g.eventName || g.eventId || t('guests.invited'));
@@ -7087,7 +7101,7 @@ function renderGuests() {
     const labels = [...new Set(guests.map(guestEventLabel).filter(Boolean))].sort();
     const allLabel = t('guests.allEvents');
     ef.innerHTML = `<option value="">${escapeHtml(allLabel)}</option>`
-      + labels.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(t('type.' + l) || l)}</option>`).join('');
+      + labels.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(eventTypeLabel(l))}</option>`).join('');
     ef.value = labels.includes(cur) ? cur : '';
   }
   const list = filteredGuests();
@@ -7113,7 +7127,7 @@ function renderGuests() {
       ebEl.innerHTML = entries.map(([name, count]) => {
         const pct = Math.round(count / max * 100);
         return `<div class="zone-bar" style="margin-bottom:14px;">
-          <div class="row"><b>${escapeHtml(name)}</b><span class="num" style="color:var(--muted);">${count} ${t('guests.total')}</span></div>
+          <div class="row"><b>${escapeHtml(eventTypeLabel(name))}</b><span class="num" style="color:var(--muted);">${count} ${t('guests.total')}</span></div>
           <div class="track"><div class="fill" style="width:${pct}%; background:var(--primary);"></div></div>
         </div>`;
       }).join('');
@@ -7126,7 +7140,7 @@ function renderGuests() {
       <td class="cell-customer">${escapeHtml(g.name)}</td>
       <td dir="ltr" style="text-align:start;">${escapeHtml(g.phone)}</td>
       <td>${escapeHtml(g.birthdate || '—')}</td>
-      <td>${escapeHtml(t('type.' + guestEventLabel(g)) || guestEventLabel(g))}</td>
+      <td>${escapeHtml(eventTypeLabel(guestEventLabel(g)))}</td>
       <td>${g.checkedIn ? `<span class="badge badge-success">${t('guests.entered')}</span>` : `<span class="badge badge-pending">${t('guests.notEntered')}</span>`}</td>
       <td>
         <button class="btn btn-ghost btn-sm" onclick="showGuestTicketById('${jsSafe(g.id)}')" title="Ticket"><i class="fa-solid fa-ticket"></i></button>
