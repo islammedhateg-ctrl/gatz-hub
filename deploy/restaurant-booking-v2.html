@@ -982,6 +982,8 @@ th { background: var(--surface-2); font-weight: 700; color: var(--text-2); font-
 .table-wrap .cell-main { font-size: .9rem; font-weight: 700; line-height: 1.4; }
 .table-wrap .cell-value { font-size: .9rem; font-weight: 600; line-height: 1.4; }
 .table-wrap .cell-sub { font-size: .85rem; font-weight: 500; color: var(--muted); line-height: 1.4; }
+/* وقت بصيغة 12 ساعة: في AR لازم عزل الاتجاه عشان م/ص تظهر بعد الوقت مش قبله */
+html[lang="ar"] .fa-time { direction: rtl; unicode-bidi: isolate; }
 tr:last-child td { border-bottom: none; }
 tbody tr { transition: background var(--transition); }
 tbody tr:hover { background: var(--surface-2); }
@@ -5160,7 +5162,7 @@ function renderTodayOverview() {
           <span class="tr-id" style="font-weight:800; color:var(--primary); font-family:monospace;">${escapeHtml(b.id)}</span>
           <span class="tr-name" style="font-weight:700;" title="${escapeHtml(b.name)}">${escapeHtml(b.name)}</span>
           <span class="tr-zone" style="color:var(--muted);" title="${escapeHtml(zoneName(zone))}">${escapeHtml(zoneName(zone))}</span>
-          <span class="tr-time" style="color:var(--muted); font-variant-numeric:tabular-nums;">${escapeHtml(formatTimeRange(b.start, b.end))}</span>
+          <span class="tr-time fa-time" style="color:var(--muted); font-variant-numeric:tabular-nums;">${escapeHtml(formatTimeRange(b.start, b.end))}</span>
           <span class="tr-att" style="color:var(--success); font-weight:700; font-variant-numeric:tabular-nums;">${b.checkedIn}/${b.guests}</span>
           <button class="btn btn-ghost btn-sm" onclick="openBookingDetails('${jsSafe(b.id)}')" title="${b.id}"><i class="fa-solid fa-eye"></i></button>
         </div>
@@ -5222,7 +5224,7 @@ function buildBookingsTable(list, compact = false) {
             </div>
           </div>
         </td>
-        <td dir="ltr"><span class="cell-main">${escapeHtml(formatNumericDate(b.date))}</span><br><span class="cell-sub">${escapeHtml(formatTimeRange(b.start, b.end))}</span></td>
+        <td dir="ltr"><span class="cell-main">${escapeHtml(formatNumericDate(b.date))}</span><br><span class="cell-sub fa-time">${escapeHtml(formatTimeRange(b.start, b.end))}</span></td>
         <td><span class="badge badge-zone">${escapeHtml(zoneName(zone))}</span></td>
         <td><span class="num" style="font-weight:700; color:var(--success);">${b.checkedIn}</span> / ${b.guests}</td>
         <td>
@@ -6849,7 +6851,7 @@ function openInviteModal() {
   eventInfo.innerHTML = `
     <div style="font-weight:800; font-size:1rem;">🎉 ${escapeHtml(b.name)}</div>
     <div style="font-size:.82rem; color:var(--muted); margin-top:3px;">
-      ${escapeHtml(eventTypeLabel(b.type))} · ${escapeHtml(b.date)} (${escapeHtml(formatTimeRange(b.start, b.end))}) · ${escapeHtml(zoneName(zone))}
+      ${escapeHtml(eventTypeLabel(b.type))} · ${escapeHtml(displayDateDmy(b.date))} (<span class="fa-time">${escapeHtml(formatTimeRange(b.start, b.end))}</span>) · ${escapeHtml(zoneName(zone))}
     </div>
   `;
   // رسالة واتساب بالإنجليزية، بدون أيقونات، والرابط في أول الرسالة
@@ -6885,7 +6887,7 @@ function handleInviteHash() {
     currentInviteData = data;
     const zone = zones.find(z => z.id === data.z) || { name: data.z, nameEn: data.z };
     const desc = document.getElementById('guestreg-event-desc');
-    if (desc) desc.textContent = `${data.n} · ${trValue(data.t)} · ${data.d} (${formatTimeRange(data.s, data.en)}) · ${zoneName(zone)}`;
+    if (desc) desc.textContent = `${data.n} · ${trValue(data.t)} · ${displayDateDmy(data.d)} (${formatTimeRange(data.s, data.en)}) · ${zoneName(zone)}`;
     document.getElementById('guest-register-modal').classList.add('open');
     return true;
   } catch (e) {
@@ -7008,7 +7010,7 @@ function showGuestTicket(guest, data) {
         <div class="gp-row"><span class="k">Linked Booking</span><span class="v">${escapeHtml(linkedId)}</span></div>
         <div class="gp-row"><span class="k">Booked by</span><span class="v">${escapeHtml(bookedBy)}</span></div>
         <div class="gp-row"><span class="k">Occasion</span><span class="v">${escapeHtml(occasion)}</span></div>
-        <div class="gp-row"><span class="k">Date</span><span class="v">${escapeHtml(d.d || linkedBooking.date || '—')}</span></div>
+        <div class="gp-row"><span class="k">Date</span><span class="v">${escapeHtml(displayDateDmy(d.d || linkedBooking.date || ''))}</span></div>
         <div class="gp-row"><span class="k">Time</span><span class="v">${escapeHtml(timeText)}</span></div>
         <div class="gp-row"><span class="k">Zone</span><span class="v">${escapeHtml(zoneNameEn(zone) || '—')}</span></div>
         <div class="gp-row"><span class="k">Package</span><span class="v">${escapeHtml(packageText)}</span></div>
@@ -7168,7 +7170,7 @@ function renderGuests() {
   const rows = list.map(g => {
     const entryVal = entryTimeOnly(g.entryTime);
     const entryHtml = entryVal
-      ? `<span dir="ltr" class="cell-value" style="font-variant-numeric:tabular-nums;">${escapeHtml(entryVal)}</span>`
+      ? `<span class="cell-value fa-time" style="font-variant-numeric:tabular-nums;">${escapeHtml(entryVal)}</span>`
       : `<span style="color:var(--muted);">—</span>`;
     return `
     <tr>
@@ -7310,7 +7312,7 @@ function openBookingDetails(id) {
     ['details.whatsapp', b.whatsapp],
     ['details.type', trValue(b.type)],
     ['details.zone', zoneName(zone)],
-    ['details.date', b.date],
+    ['details.date', displayDateDmy(b.date)],
     ['details.time', formatTimeRange(b.start, b.end)],
     ['details.guests', `${b.checkedIn} / ${b.guests}`],
     ['details.deposit', `${formatMoney(b.deposit)} ${cur()}`],
@@ -7329,7 +7331,7 @@ function openBookingDetails(id) {
       ${rows.map(([k, v]) => `
         <div style="display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--border); font-size:.9rem;">
           <span style="color:var(--muted); font-weight:600;">${t(k)}</span>
-          <span style="font-weight:700; text-align:start;">${escapeHtml(v)}</span>
+          <span class="${k === 'details.time' ? 'fa-time' : ''}" style="font-weight:700; text-align:start;">${escapeHtml(v)}</span>
         </div>
       `).join('')}
     </div>
@@ -7601,7 +7603,7 @@ function showBookingSuccess(id) {
   currentQrBookingId = id;
   const zone = zones.find(z => z.id === b.zoneId);
   document.getElementById('success-summary').textContent =
-    `${b.name} · ${b.id} · ${b.date} (${formatTimeRange(b.start, b.end)}) · ${zone ? zoneName(zone) : b.zoneId}`;
+    `${b.name} · ${b.id} · ${displayDateDmy(b.date)} (${formatTimeRange(b.start, b.end)}) · ${zone ? zoneName(zone) : b.zoneId}`;
   document.getElementById('success-modal').classList.add('open');
 }
 function copySuccessWa() {
@@ -8925,7 +8927,7 @@ function handleScannedCode(code) {
       document.getElementById('door-b-zone').textContent = zone ? zoneName(zone) : (guestEventLabel(g) || '—');
       document.getElementById('door-b-id').textContent = g.id;
       document.getElementById('door-b-type').textContent = t('guests.invited');
-      document.getElementById('door-b-time').innerHTML = bk ? `${escapeHtml(bk.date)} <span dir="ltr">(${escapeHtml(formatTimeRange(bk.start, bk.end))})</span>` : (g.birthdate || '—');
+      document.getElementById('door-b-time').innerHTML = bk ? `${escapeHtml(displayDateDmy(bk.date))} <span class="fa-time">(${escapeHtml(formatTimeRange(bk.start, bk.end))})</span>` : escapeHtml(displayDateDmy(g.birthdate));
       document.getElementById('door-checked-in').textContent = g.checkedIn ? 1 : 0;
       document.getElementById('door-expected').textContent = 1;
       updateProgressRing(g.checkedIn ? 1 : 0, 1);
@@ -9024,7 +9026,7 @@ function lookupBookingForDoor() {
   document.getElementById('door-b-zone').textContent = zoneName(zone);
   document.getElementById('door-b-id').textContent = b.id;
   document.getElementById('door-b-type').textContent = eventTypeLabel(b.type);
-  document.getElementById('door-b-time').innerHTML = `${escapeHtml(b.date)} <span dir="ltr">(${escapeHtml(formatTimeRange(b.start, b.end))})</span>`;
+  document.getElementById('door-b-time').innerHTML = `${escapeHtml(displayDateDmy(b.date))} <span class="fa-time">(${escapeHtml(formatTimeRange(b.start, b.end))})</span>`;
   document.getElementById('door-checked-in').textContent = b.checkedIn;
   document.getElementById('door-expected').textContent = b.guests;
   updateProgressRing(b.checkedIn, b.guests);
@@ -9356,7 +9358,7 @@ function renderSearchResults(q) {
         <div class="sr-icon">${escapeHtml(initials)}</div>
         <div class="sr-info">
           <b>${escapeHtml(b.name)}</b>
-          <span>${escapeHtml(b.id)} · ${escapeHtml(zoneName(zone))} · ${escapeHtml(b.date)}</span>
+          <span>${escapeHtml(b.id)} · ${escapeHtml(zoneName(zone))} · ${escapeHtml(displayDateDmy(b.date))}</span>
         </div>
         <i class="fa-solid ${nextChevron}" style="color:var(--muted); font-size:.75rem;"></i>
       </div>`;
