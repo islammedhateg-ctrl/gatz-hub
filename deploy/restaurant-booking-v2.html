@@ -18,12 +18,12 @@ if (location.protocol === 'http:' && !['127.0.0.1','localhost'].includes(locatio
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gatz. Hub">
 <!-- الخطوط: system-ui فقط (مفيش تحميل خارجي) -->
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+<!-- الخطوط والأيقونات محلية — ما بنعتمدش على CDN خارجي -->
+<link rel="stylesheet" href="fontawesome.min.css">
 <!-- سكربتات مؤجلة: لا تمنع ظهور الصفحة (تُستخدم عند فتح QR / البوابة فقط) -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="qrcode.min.js" defer></script>
 <script src="html5-qrcode.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+<script src="supabase.min.js" defer></script>
 <style>
 /* ============================================================
    DESIGN TOKENS
