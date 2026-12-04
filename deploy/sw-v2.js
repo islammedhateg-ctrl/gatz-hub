@@ -1,8 +1,8 @@
 /* Gatz. Hub Service Worker — HTML: network-first on every reload, cache only as offline fallback */
 
-const STATIC_CACHE = 'gatz-hub-static-v22';
-const RUNTIME_CACHE = 'gatz-hub-runtime-v22';
-const PRECACHE = ['./restaurant-booking-v2', './restaurant-booking-v2.html', './html5-qrcode.min.js', './gatz-word.png', './gatz-word-text.png', './gatz-brand-icon.png', './gatz-badge.png', './manifest.json', './force-update.html'];
+const STATIC_CACHE = 'gatz-hub-static-v23';
+const RUNTIME_CACHE = 'gatz-hub-runtime-v23';
+const PRECACHE = ['./restaurant-booking-v2', './restaurant-booking-v2.html', './html5-qrcode.min.js', './gatz-word.png', './gatz-word-text.png', './gatz-brand-icon.png', './gatz-badge.png', './manifest.json', './force-update.html', './fontawesome.min.css?v=3', './webfonts/fa-solid-900.woff2', './webfonts/fa-brands-400.woff2'];
 const CRITICAL = ['./restaurant-booking-v2', './restaurant-booking-v2.html', './html5-qrcode.min.js', './manifest.json'];
 let precacheOk = false;
 
@@ -167,22 +167,22 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // باقي الملفات → cache-first داخل الكاشات بتاعتنا فقط
+  // باقي الملفات (CSS / خطوط / JS / صور) → network-first
+  // السبب: cache-first كان بيقدّم CSS قديم للأبد بعد أي إصلاح — ده اللي كان بيعمل مربعات
+  let pendingWrite = Promise.resolve();
   const p = (async () => {
+    const rt = await caches.open(RUNTIME_CACHE);
+    try {
+      const res = await fetch(req);
+      if (res && res.ok) {
+        pendingWrite = rt.put(req, res.clone()).catch(() => {});
+        return res;
+      }
+    } catch (err) {}
+    // الوضع أوفلاين بس: الكاش كـ fallback
     const st = await caches.open(STATIC_CACHE);
-    let cached = await st.match(req);
-    if (!cached) {
-      const rt = await caches.open(RUNTIME_CACHE);
-      cached = await rt.match(req);
-    }
-    if (cached) return { res: cached, write: Promise.resolve() };
-    const res = await fetch(req);
-    if (res && res.ok) {
-      const copy = res.clone();
-      return { res, write: caches.open(STATIC_CACHE).then(c => c.put(req, copy)) };
-    }
-    return { res, write: Promise.resolve() };
+    return (await rt.match(req)) || (await st.match(req)) || Response.error();
   })();
-  e.respondWith(p.then(x => x.res));
-  e.waitUntil(p.then(x => x.write));
+  e.respondWith(p);
+  e.waitUntil(p.then(() => pendingWrite).catch(() => {}));
 });

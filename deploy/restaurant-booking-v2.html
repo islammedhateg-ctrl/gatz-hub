@@ -19,9 +19,9 @@ if (location.protocol === 'http:' && !['127.0.0.1','localhost'].includes(locatio
 <meta name="apple-mobile-web-app-title" content="Gatz. Hub">
 <!-- الخطوط: system-ui فقط (مفيش تحميل خارجي) -->
 <!-- الخطوط والأيقونات محلية — ما بنعتمدش على CDN خارجي -->
-<link rel="stylesheet" href="fontawesome.min.css?v=2">
-<link rel="preload" href="webfonts/fa-solid-900.woff2?v=2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="webfonts/fa-brands-400.woff2?v=2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fontawesome.min.css?v=3">
+<link rel="preload" href="webfonts/fa-solid-900.woff2?v=3" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="webfonts/fa-brands-400.woff2?v=3" as="font" type="font/woff2" crossorigin>
 <!-- سكربتات مؤجلة: لا تمنع ظهور الصفحة (تُستخدم عند فتح QR / البوابة فقط) -->
 <script src="qrcode.min.js" defer></script>
 <script src="html5-qrcode.min.js" defer></script>
@@ -9166,9 +9166,19 @@ function runSelfTests() {
   const savedRole = currentRole;
   const savedLang = currentLang;
 
-  // 0. الأيقونات (Font Awesome) محمّلة
-  try { ok('Font Awesome loaded', document.fonts.check('900 16px "Font Awesome 6 Free"')); }
-  catch (e) { ok('Font Awesome loaded', false); }
+  // 0. الأيقونات (Font Awesome) — فحص قاعدة CSS الفعلي (fonts.check بيكذب لو مفيش @font-face)
+  try {
+    let faOk = false;
+    for (const ss of document.styleSheets) {
+      if (faOk) break;
+      try {
+        for (const r of ss.cssRules) {
+          if (r.cssText && r.cssText.indexOf('Font Awesome 6 Free') !== -1) { faOk = true; break; }
+        }
+      } catch (e) {}
+    }
+    ok('Font Awesome CSS loaded', faOk);
+  } catch (e) { ok('Font Awesome CSS loaded', false); }
 
   // 1. XSS helpers
   ok('XSS: jsSafe يهرب الاقتباس', jsSafe("a'b") === "a\\'b");
@@ -9743,23 +9753,56 @@ document.addEventListener('keydown', function (e) {
 const previewMode = new URLSearchParams(location.search).get('preview');
 if (previewMode === 'date') toggleDatePicker();
 if (previewMode === 'time') toggleTimePicker();
-// حماية نهائية: لو خط الأيقونات ما اتحملش، أعد التحميل مرة واحدة
+// حماية نهائية للأيقونات: فحص بالتحميل الفعلي للخط + إصلاح ذاتي (كاش قديم / فشل تحميل)
 (function(){
-  function iconsReady(){
-    try { return document.fonts && document.fonts.check('900 16px "Font Awesome 6 Free"'); }
-    catch (e) { return false; }
-  }
-  function ensureIcons(){
-    if (iconsReady()) return;
+  var GLYPH = '\uf0c9'; // fa-bars
+  var LAST = 'rest_fa_fix_at';
+  function iconsRender(){
     try {
-      var flag = sessionStorage.getItem('rest_fa_reload');
-      if (flag) return;
-      sessionStorage.setItem('rest_fa_reload', '1');
-      location.reload(true);
-    } catch (e) {}
+      if (!document.fonts || !document.fonts.load) return Promise.resolve(false);
+      return document.fonts.load('900 40px "Font Awesome 6 Free"', GLYPH).then(function(faces){
+        if (!faces || !faces.length) return false;
+        var s = document.createElement('span');
+        s.textContent = GLYPH;
+        s.style.cssText = 'position:absolute;left:-9999px;top:0;font-size:40px;line-height:1;white-space:nowrap;';
+        document.body.appendChild(s);
+        s.style.fontFamily = '"Font Awesome 6 Free"'; s.style.fontWeight = '900';
+        var w1 = s.getBoundingClientRect().width;
+        s.style.fontFamily = 'monospace'; s.style.fontWeight = '400';
+        var w2 = s.getBoundingClientRect().width;
+        s.parentNode && s.parentNode.removeChild(s);
+        return w1 > 0 && Math.abs(w1 - w2) > 1;
+      }).catch(function(){ return false; });
+    } catch (e) { return Promise.resolve(false); }
   }
-  if (document.readyState === 'complete') setTimeout(ensureIcons, 1200);
-  else window.addEventListener('load', function(){ setTimeout(ensureIcons, 1200); });
+  function repair(){
+    var now = Date.now();
+    var last = Number(sessionStorage.getItem(LAST) || 0);
+    if (now - last < 60000) return; // محاولة واحدة كل دقيقة — من غير لوب لا نهائي
+    sessionStorage.setItem(LAST, String(now));
+    (async function(){
+      try {
+        if (window.caches) {
+          var keys = await caches.keys();
+          await Promise.all(keys.filter(function(k){ return k.indexOf('gatz-hub-') === 0; })
+            .map(function(k){ return caches.delete(k); }));
+        }
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+          var reg = await navigator.serviceWorker.getRegistration();
+          if (reg) await reg.update();
+        }
+      } catch (e) {}
+      var u = new URL(location.href);
+      u.searchParams.set('fresh', '1');
+      u.searchParams.set('fa_fix', String(now));
+      location.replace(u.href);
+    })();
+  }
+  function check(){
+    Promise.resolve(iconsRender()).then(function(ok){ if (!ok) repair(); });
+  }
+  if (document.readyState === 'complete') setTimeout(check, 1500);
+  else window.addEventListener('load', function(){ setTimeout(check, 1500); });
 })();
 // كشف النسخة الجديدة تلقائياً — بصمة من محتوى الملف نفسه
 // تتغير تلقائياً مع كل تعديل/نشر على Cloudflare Pages من غير رقم يدوي
