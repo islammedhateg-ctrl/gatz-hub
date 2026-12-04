@@ -5222,7 +5222,7 @@ function buildBookingsTable(list, compact = false) {
             </div>
           </div>
         </td>
-        <td dir="ltr"><span class="cell-value">${escapeHtml(formatNumericDate(b.date))}</span><br><span class="cell-sub">${escapeHtml(formatTimeRange(b.start, b.end))}</span></td>
+        <td dir="ltr"><span class="cell-main">${escapeHtml(formatNumericDate(b.date))}</span><br><span class="cell-sub">${escapeHtml(formatTimeRange(b.start, b.end))}</span></td>
         <td><span class="badge badge-zone">${escapeHtml(zoneName(zone))}</span></td>
         <td><span class="num" style="font-weight:700; color:var(--success);">${b.checkedIn}</span> / ${b.guests}</td>
         <td>
@@ -7174,7 +7174,7 @@ function renderGuests() {
     <tr>
       <td class="cell-main">${escapeHtml(g.id)}</td>
       <td class="cell-customer"><div class="cell-main">${escapeHtml(g.name)}</div><div class="cell-sub" style="text-align:start;">${escapeHtml(g.phone || '')}</div></td>
-      <td>${escapeHtml(displayDateDmy(g.birthdate))}</td>
+      <td dir="ltr"><span class="cell-main">${escapeHtml(formatNumericDate(g.birthdate))}</span></td>
       <td>${escapeHtml(eventTypeLabel(guestEventLabel(g)))}</td>
       <td>${g.checkedIn ? `<span class="badge badge-success">${t('guests.entered')}</span>` : `<span class="badge badge-pending">${t('guests.notEntered')}</span>`}</td>
       <td>${entryHtml}</td>
