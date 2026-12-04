@@ -971,6 +971,10 @@ th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align:
 /* عمود العميل (هيدر + خلايا) محاذى لبداية السطر — باقي الأعمدة توسيط */
 .cell-customer { text-align: start !important; }
 th { background: var(--surface-2); font-weight: 700; color: var(--text-2); font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; position: sticky; top: 0; text-align: center; }
+/* جدول الحجوزات: رأس Burgundy صلب + الجدول كله بزوايا دائرية 14px */
+#bookings-table-wrap { border-radius: 14px; overflow: hidden; }
+#bookings-table-wrap table { border-radius: 14px; }
+#bookings-table-wrap th { background: var(--brand); color: #fff; }
 tr:last-child td { border-bottom: none; }
 tbody tr { transition: background var(--transition); }
 tbody tr:hover { background: var(--surface-2); }
