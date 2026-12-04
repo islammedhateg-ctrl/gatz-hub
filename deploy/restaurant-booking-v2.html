@@ -1966,27 +1966,36 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
             </div>
           </div>
         </div>
-        <div class="card table-card">
-          <div class="guests-toolbar" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-            <div class="input-icon-wrap" style="width:260px; max-width:100%;">
+        <div class="filter-bar" id="guests-filter-bar">
+          <div class="filter-main">
+            <div class="input-icon-wrap filter-search">
               <i class="fa-solid fa-magnifying-glass lead-icon"></i>
               <input class="input" type="search" id="guests-search" data-i18n-placeholder="guests.search" placeholder="بحث بالاسم/الهاتف..." oninput="renderGuests()">
             </div>
-            <div class="input-icon-wrap" style="width:220px;">
-              <i class="fa-solid fa-calendar-days lead-icon"></i>
-              <select class="input" id="guests-event-filter" onchange="renderGuests()">
-                <option value="" data-i18n="guests.allEvents">كل المناسبات</option>
-              </select>
+            <button class="btn btn-ghost btn-sm" onclick="clearGuestFilters()" title="Clear filters"><i class="fa-solid fa-eraser"></i> <span class="hide-mobile" data-i18n="filter.clear">مسح الفلاتر</span></button>
+          </div>
+          <div class="filter-grid">
+            <div class="filter-field">
+              <span class="filter-label" data-i18n="guestticket.event">المناسبة</span>
+              <span class="input-icon-wrap"><i class="fa-solid fa-calendar-days lead-icon"></i>
+                <select class="input" id="guests-event-filter" onchange="renderGuests()">
+                  <option value="" data-i18n="guests.allEvents">كل المناسبات</option>
+                </select>
+              </span>
             </div>
-            <div class="input-icon-wrap" style="width:180px;">
-              <i class="fa-solid fa-filter lead-icon"></i>
-              <select class="input" id="guests-status-filter" onchange="renderGuests()">
-                <option value="" data-i18n="guests.allStatuses">كل الحالات</option>
-                <option value="checked" data-i18n="guests.checked">تم الدخول</option>
-                <option value="pending" data-i18n="guests.pending">لم يحضروا</option>
-              </select>
+            <div class="filter-field">
+              <span class="filter-label" data-i18n="guests.status">الحالة</span>
+              <span class="input-icon-wrap"><i class="fa-solid fa-filter lead-icon"></i>
+                <select class="input" id="guests-status-filter" onchange="renderGuests()">
+                  <option value="" data-i18n="guests.allStatuses">كل الحالات</option>
+                  <option value="checked" data-i18n="guests.checked">تم الدخول</option>
+                  <option value="pending" data-i18n="guests.pending">لم يحضروا</option>
+                </select>
+              </span>
             </div>
           </div>
+        </div>
+        <div class="card table-card">
           <div id="guests-table-wrap"></div>
         </div>
       </section>
@@ -3395,6 +3404,7 @@ const I18N = {
     'guests.checked': 'تم الدخول',
     'guests.pending': 'لم يحضروا',
     'guests.status': 'الحالة',
+    'guests.entryTime': 'وقت الدخول',
     'guests.entered': 'دخل',
     'guests.notEntered': 'لم يدخل',
     'guests.invited': 'مدعو',
@@ -3822,6 +3832,7 @@ const I18N = {
     'guests.checked': 'Checked In',
     'guests.pending': 'Not Arrived',
     'guests.status': 'Status',
+    'guests.entryTime': 'Check-in Time',
     'guests.entered': 'Entered',
     'guests.notEntered': 'Not in',
     'guests.invited': 'Invited',
@@ -5358,6 +5369,13 @@ function clearBookingFilters() {
   if (sort) sort.value = 'newest';
   document.getElementById('bookings-search')?.closest('.input-icon-wrap')?.classList.remove('has-value');
   renderBookings();
+}
+function clearGuestFilters() {
+  ['guests-search', 'guests-event-filter', 'guests-status-filter'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  renderGuests();
 }
 function clearOneFilter(id) {
   const el = document.getElementById(id);
@@ -7143,23 +7161,29 @@ function renderGuests() {
     }
   }
   if (list.length === 0) { wrap.innerHTML = emptyState('fa-user-group', t('guests.empty'), t('guests.emptyHint')); return; }
-  const rows = list.map(g => `
+  const rows = list.map(g => {
+    const entryVal = entryTimeOnly(g.entryTime);
+    const entryHtml = entryVal
+      ? `<span dir="ltr" style="font-variant-numeric:tabular-nums;">${escapeHtml(entryVal)}</span>`
+      : `<span style="color:var(--muted);">—</span>`;
+    return `
     <tr>
       <td><strong>${escapeHtml(g.id)}</strong></td>
-      <td class="cell-customer">${escapeHtml(g.name)}</td>
-      <td dir="ltr" style="text-align:start;">${escapeHtml(g.phone)}</td>
-      <td>${escapeHtml(g.birthdate || '—')}</td>
+      <td class="cell-customer"><div style="font-weight:700; font-size:.9rem; line-height:1.35;">${escapeHtml(g.name)}</div><div style="font-size:.75rem; color:var(--muted); text-align:start; line-height:1.35;">${escapeHtml(g.phone || '')}</div></td>
+      <td>${escapeHtml(displayDateDmy(g.birthdate))}</td>
       <td>${escapeHtml(eventTypeLabel(guestEventLabel(g)))}</td>
       <td>${g.checkedIn ? `<span class="badge badge-success">${t('guests.entered')}</span>` : `<span class="badge badge-pending">${t('guests.notEntered')}</span>`}</td>
+      <td>${entryHtml}</td>
       <td>
         <button class="btn btn-ghost btn-sm" onclick="showGuestTicketById('${jsSafe(g.id)}')" title="Ticket"><i class="fa-solid fa-ticket"></i></button>
         <button class="btn btn-ghost btn-sm" onclick="deleteGuest('${jsSafe(g.id)}')" title="Delete"><i class="fa-solid fa-trash" style="color:var(--danger);"></i></button>
       </td>
-    </tr>
-  `).join('');
+    </tr>`;
+  }).join('');
   wrap.innerHTML = `<div class="table-wrap"><table><thead><tr>
-    <th>${t('guestticket.id')}</th><th class="cell-customer">${t('guestreg.name')}</th><th class="cell-customer">${t('guestreg.phone')}</th>
-    <th>${t('guestreg.birth')}</th><th>${t('guestticket.event')}</th><th>${t('guests.status')}</th><th>${t('col.actions')}</th>
+    <th>${t('guestticket.id')}</th><th class="cell-customer">${t('guestreg.name')}</th>
+    <th>${t('guestreg.birth')}</th><th>${t('guestticket.event')}</th><th>${t('guests.status')}</th>
+    <th>${t('guests.entryTime')}</th><th>${t('col.actions')}</th>
   </tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
@@ -7342,7 +7366,14 @@ GATZ_WORD_IMG.src = 'gatz-word-text.png';
 // صيغة التاريخ في رسائل واتساب النصية: DD-MM-YYYY
 function displayDateDmy(value) {
   const m = String(value || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return m ? `${m[3]}-${m[2]}-${m[1]}` : String(value || '—');
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(value || '—');
+}
+// وقت الدخول فقط بصيغة 12 ساعة — التاريخ هو تاريخ الحجز فما بنعرضهوش
+function entryTimeOnly(value) {
+  if (!value) return '';
+  const s = String(value).trim();
+  const m = s.match(/(?:^|[T ])(\d{2}):(\d{2})/);
+  return m ? formatTimeDisplay(`${m[1]}:${m[2]}`) : s;
 }
 function sendBookingConfirmWhatsApp(id) {
   return shareBookingCard(id);
