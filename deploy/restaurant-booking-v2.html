@@ -978,6 +978,10 @@ th { background: var(--surface-2); font-weight: 700; color: var(--text-2); font-
 .table-wrap table { border-radius: 14px; }
 .table-wrap th { background: var(--brand); color: #fff; }
 .card.table-card .table-wrap { border-radius: 14px; }
+/* توحيد خطوط الجداول: نظام واحد — رئيسي بولد، قيمة شبه بولد، ثانوي عادي */
+.table-wrap .cell-main { font-size: .9rem; font-weight: 700; line-height: 1.4; }
+.table-wrap .cell-value { font-size: .9rem; font-weight: 600; line-height: 1.4; }
+.table-wrap .cell-sub { font-size: .85rem; font-weight: 500; color: var(--muted); line-height: 1.4; }
 tr:last-child td { border-bottom: none; }
 tbody tr { transition: background var(--transition); }
 tbody tr:hover { background: var(--surface-2); }
@@ -4490,7 +4494,7 @@ function renderUsersTable() {
       <td class="cell-customer">
         <div style="display:flex; align-items:center; gap:8px;">
           <div class="user-avatar" style="width:30px;height:30px;font-size:.75rem;">${escapeHtml((dn||'?').charAt(0).toUpperCase())}</div>
-          <div><div style="font-weight:700;">${escapeHtml(dn)}</div><div style="font-size:.75rem;color:var(--muted);">@${escapeHtml(u.username)}</div></div>
+          <div><div class="cell-main">${escapeHtml(dn)}</div><div class="cell-sub">@${escapeHtml(u.username)}</div></div>
         </div>
       </td>
       <td><span class="badge badge-${u.role==='admin'?'danger':u.role==='staff'?'info':'zone'}">${t('role.'+u.role)}</span></td>
@@ -5208,21 +5212,21 @@ function buildBookingsTable(list, compact = false) {
     const initials = (b.name || '?').trim().split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
     return `
       <tr style="${b.cancelled ? 'opacity:.55;' : ''}">
-        <td dir="ltr" style="font-weight:600; white-space:nowrap;">${escapeHtml(b.id)}</td>
+        <td dir="ltr" class="cell-value" style="white-space:nowrap;">${escapeHtml(b.id)}</td>
         <td class="cell-customer">
           <div style="display:flex; align-items:center; gap:10px;">
             <div class="user-avatar" style="width:32px;height:32px;font-size:.75rem;">${escapeHtml(initials)}</div>
             <div>
-              <div style="font-weight:700; font-size:.9rem;">${escapeHtml(b.name)}</div>
-              <div style="font-size:.75rem; color:var(--muted);">${escapeHtml(b.whatsapp || b.phone)}</div>
+              <div class="cell-main">${escapeHtml(b.name)}</div>
+              <div class="cell-sub">${escapeHtml(b.whatsapp || b.phone)}</div>
             </div>
           </div>
         </td>
-        <td dir="ltr"><span style="font-weight:600;">${escapeHtml(formatNumericDate(b.date))}</span><br><small style="color:var(--muted);">${escapeHtml(formatTimeRange(b.start, b.end))}</small></td>
+        <td dir="ltr"><span class="cell-value">${escapeHtml(formatNumericDate(b.date))}</span><br><span class="cell-sub">${escapeHtml(formatTimeRange(b.start, b.end))}</span></td>
         <td><span class="badge badge-zone">${escapeHtml(zoneName(zone))}</span></td>
         <td><span class="num" style="font-weight:700; color:var(--success);">${b.checkedIn}</span> / ${b.guests}</td>
         <td>
-          <div style="font-weight:600;">${formatMoney(b.deposit)} ${cur()}</div>
+          <div class="cell-value">${formatMoney(b.deposit)} ${cur()}</div>
           ${b.cancelled
             ? `<span class="badge badge-danger">${t('booking.cancelledBadge')}</span>`
             : isBookingExpired(b)
@@ -5230,8 +5234,8 @@ function buildBookingsTable(list, compact = false) {
               : `<span class="badge ${b.verified ? 'badge-success' : 'badge-pending'}">${b.verified ? t('filter.verified') : t('filter.pending')}</span>`}
         </td>
         <td>
-          <div style="font-weight:700; color:var(--brand);">${formatMoney(b.totalFees || 0)} ${cur()}</div>
-          <small style="color:var(--muted);">${typeof b.packageIndex === 'number' ? escapeHtml(pkgDisplayName((zone.packageNames && zone.packageNames[b.packageIndex]) || 'باقة ' + (b.packageIndex + 1), b.packageIndex)) : '—'}</small>
+          <div class="cell-value" style="color:var(--brand);">${formatMoney(b.totalFees || 0)} ${cur()}</div>
+          <span class="cell-sub">${typeof b.packageIndex === 'number' ? escapeHtml(pkgDisplayName((zone.packageNames && zone.packageNames[b.packageIndex]) || 'باقة ' + (b.packageIndex + 1), b.packageIndex)) : '—'}</span>
         </td>
         <td>
           <div style="display:flex; gap:4px;">
@@ -7164,12 +7168,12 @@ function renderGuests() {
   const rows = list.map(g => {
     const entryVal = entryTimeOnly(g.entryTime);
     const entryHtml = entryVal
-      ? `<span dir="ltr" style="font-variant-numeric:tabular-nums;">${escapeHtml(entryVal)}</span>`
+      ? `<span dir="ltr" class="cell-value" style="font-variant-numeric:tabular-nums;">${escapeHtml(entryVal)}</span>`
       : `<span style="color:var(--muted);">—</span>`;
     return `
     <tr>
-      <td><strong>${escapeHtml(g.id)}</strong></td>
-      <td class="cell-customer"><div style="font-weight:700; font-size:.9rem; line-height:1.35;">${escapeHtml(g.name)}</div><div style="font-size:.75rem; color:var(--muted); text-align:start; line-height:1.35;">${escapeHtml(g.phone || '')}</div></td>
+      <td class="cell-main">${escapeHtml(g.id)}</td>
+      <td class="cell-customer"><div class="cell-main">${escapeHtml(g.name)}</div><div class="cell-sub" style="text-align:start;">${escapeHtml(g.phone || '')}</div></td>
       <td>${escapeHtml(displayDateDmy(g.birthdate))}</td>
       <td>${escapeHtml(eventTypeLabel(guestEventLabel(g)))}</td>
       <td>${g.checkedIn ? `<span class="badge badge-success">${t('guests.entered')}</span>` : `<span class="badge badge-pending">${t('guests.notEntered')}</span>`}</td>
