@@ -9699,29 +9699,36 @@ document.addEventListener('keydown', function (e) {
 const previewMode = new URLSearchParams(location.search).get('preview');
 if (previewMode === 'date') toggleDatePicker();
 if (previewMode === 'time') toggleTimePicker();
-// كشف النسخة الجديدة تلقائياً — يتجاوز مهلة الـ Service Worker ويجبر التحديث
+// كشف النسخة الجديدة تلقائياً — بصمة من محتوى الملف نفسه
+// تتغير تلقائياً مع كل تعديل/نشر على Cloudflare Pages من غير رقم يدوي
 (function(){
-  var meta = document.querySelector('meta[name="app-build"]');
-  var current = meta ? meta.getAttribute('content') : '';
-  if (!current) return;
-  try {
-    localStorage.setItem('rest_app_build', current);
-  } catch (e) {}
-  setTimeout(function () {
-    fetch(location.pathname + '?__v=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.text() : ''; })
-      .then(function (html) {
-        if (!html) return;
-        var m = html.match(/<meta\s+name=["']app-build["']\s+content=["']([^"']+)["']/i);
-        if (!m || !m[1] || m[1] === current) return;
-        var seen = '';
-        try { seen = localStorage.getItem('rest_seen_build') || ''; } catch (e) {}
-        if (seen === m[1]) return;
-        try { localStorage.setItem('rest_seen_build', m[1]); } catch (e) {}
-        location.reload(true);
+  var KEY = 'rest_seen_stamp';
+  function hash(str){
+    var h = 0;
+    for (var i = 0; i < str.length; i++) { h = ((h << 5) - h + str.charCodeAt(i)) | 0; }
+    return String(h);
+  }
+  function check(){
+    fetch(location.pathname + (location.search ? location.search + '&' : '?') + '__v=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.text() : ''; })
+      .then(function(html){
+        if (!html || html.length < 100) return;
+        var stamp = hash(html);
+        try {
+          var seen = localStorage.getItem(KEY) || '';
+          if (seen && seen !== stamp) {
+            localStorage.setItem(KEY, stamp);
+            location.reload(true);
+            return;
+          }
+          if (!seen) localStorage.setItem(KEY, stamp);
+        } catch (e) {}
       })
       .catch(function () {});
-  }, 1200);
+  }
+  check();
+  // فحص دوري كل دقيقة لاكتشاف نشر جديد أثناء فتح التطبيق
+  setInterval(check, 60000);
 })();
 // إخفاء شاشة الفتح بعد 3 ثوان من اكتمال التحميل
 (function(){
